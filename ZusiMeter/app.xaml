@@ -7,7 +7,8 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Sovoma.ControlsKit;component/Themes/Generic.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/ZusiMeter;component/Themes/Generic.xaml"/>
+        <!-- V8.1.0: Stile und Konverter kommen aus der gemeinsamen Bibliothek ZusiMeterLib -->
+        <ResourceDictionary Source="pack://application:,,,/ZusiMeterLib;component/themes/ZusiMeterResources.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/ZusiMeterGaugesLib;component/Themes/Generic.Include.xaml"/>
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>

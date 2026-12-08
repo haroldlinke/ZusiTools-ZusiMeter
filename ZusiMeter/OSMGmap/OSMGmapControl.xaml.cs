@@ -55,7 +55,7 @@ namespace ZusiMeter.OSMGmap
       InitializeComponent();
       mapinitialized = false;
       //DefaultTitel = this.Title;
-      DataManager.Instance.osmGmapControl = this;
+      TrackingDaten.Instance.osmGmapControl = this;
       gmap = new GMapControl();
       Loaded += OSMGmapControl_Loaded;
     }
@@ -116,8 +116,8 @@ namespace ZusiMeter.OSMGmap
       gmap.Markers.Add(marker);
 
       // Assuming vm is your TrackingViewModel and RouteVisual already set **Test** 
-      //zdbTab.gmap.OnMapZoomChanged += () => zdbTab.UpdateRouteTransform(zdbTab.gmap, DataManager.Instance.utmBounds, zone: 32, northHemisphere: true);
-      //zdbTab.gmap.OnMapDrag += () => zdbTab.UpdateRouteTransform(zdbTab.gmap, DataManager.Instance.utmBounds, zone: 32, northHemisphere: true);
+      //zdbTab.gmap.OnMapZoomChanged += () => zdbTab.UpdateRouteTransform(zdbTab.gmap, TrackingDaten.Instance.utmBounds, zone: 32, northHemisphere: true);
+      //zdbTab.gmap.OnMapDrag += () => zdbTab.UpdateRouteTransform(zdbTab.gmap, TrackingDaten.Instance.utmBounds, zone: 32, northHemisphere: true);
 
     }
 

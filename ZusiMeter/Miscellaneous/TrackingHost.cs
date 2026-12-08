@@ -8,14 +8,14 @@ namespace ZusiMeter.Miscellaneous
 {
   public class ZusiMeterTrackingHost : ITrackingHost
   {
-    public bool IsTrackingAvailable => DataManager.Instance.routeGraph2Control != null;
+    public bool IsTrackingAvailable => TrackingDaten.Instance.routeGraph2Control != null;
 
     public void UpdatePosition(double utmX, double utmY, int utmZone, double drehwinkelZ)
     {
       int southhemi = 0;
       UTM.UtmToLatLon(utmX * 1000, utmY * 1000, utmZone, southhemi, out double lat, out double lon);
-      DataManager.Instance.osmGmapControl?.UpdateMarkerPosition(lat, lon);
-      DataManager.Instance.routeGraph2Control?.UpdateRGMarkerPosition(utmX, utmY, drehwinkelZ);
+      TrackingDaten.Instance.osmGmapControl?.UpdateMarkerPosition(lat, lon);
+      TrackingDaten.Instance.routeGraph2Control?.UpdateRGMarkerPosition(utmX, utmY, drehwinkelZ);
     }
 
     public void ZugdateiChanged(string zugDatei)
@@ -34,13 +34,13 @@ namespace ZusiMeter.Miscellaneous
       DirectoryInfo dirInfo = new DirectoryInfo(Path.GetDirectoryName(filePath));
       string fpnFile = dirInfo.Parent.FullName + "\\" + dirInfo.Name + ".fpn";
 
-      DataManager.Instance.routeGraphOpenFile = fpnFile;
-      DataManager.Instance.main_window?.UpdateRouteGraph2(fpnFile);
+      TrackingDaten.Instance.routeGraphOpenFile = fpnFile;
+      TrackingDaten.Instance.UpdateRouteGraph2(fpnFile);
     }
 
     public void OpenTrackingWindow()
     {
-      DataManager.Instance.main_window?.OnOpenTrackingWindow(null, null);
+      TrackingDaten.Instance.OpenTrackingWindow();
     }
   }
 }

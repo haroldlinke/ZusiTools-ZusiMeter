@@ -43,7 +43,7 @@ namespace ZusiMeter.pages
     {
       InitializeComponent();
       DataContext = this; // Bind to self
-      DataManager.Instance.trackingWindow = this;
+      TrackingDaten.Instance.trackingWindow = this;
 
       //if (Properties.Settings.Default.TrackingWindowWidth > 0)
       //{
@@ -64,7 +64,7 @@ namespace ZusiMeter.pages
         this.Width = _windowposition.Width;
         this.Height = _windowposition.Height;
         this.Topmost = _windowposition.Topmost;
-        TrackingWindow._log.Debug((object)string.Format("window pos applied: {0} --> {1} | {2} --> {3} | {4} --> {5}", (object)WindowPosition.Left, (object)this.Left, (object)WindowPosition.Top, (object)this.Top, (object)WindowPosition.Topmost, (object)this.Topmost));
+        TrackingWindow._log.Debug((object)string.Format("window pos applied: {0} --> {1} | {2} --> {3} | {4} --> {5}", (object)_windowposition.Left, (object)this.Left, (object)_windowposition.Top, (object)this.Top, (object)_windowposition.Topmost, (object)this.Topmost));
       }
       else
         TrackingWindow._log.Debug((object)"no window pos applied");

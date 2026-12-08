@@ -78,6 +78,12 @@ namespace ZusiMeter
   // - componenttracking -> componentcontrol (removes display parameters)
   // - Component PZB/LZB: new Displaymode 3 for Indusi I60 variants
 
+  // 8.1.0 - 08.12.2026
+  // Änderungen:
+  // - Oberfläche, Layoutauswahl, Anzeige, Editor und Optionen kommen aus der gemeinsamen Bibliothek ZusiMeterLib (wie in ZusiStart);
+  //   ZusiMeter.exe ist nur noch die Hülle darum (Fenster, Start-Layout von der Kommandozeile, Zusi-Menü, Tracking-Fenster)
+  // - Tracking-Fenster, Streckenplan und OSM-Karte bleiben in der exe (Data/TrackingDaten.cs)
+
 }
 
 

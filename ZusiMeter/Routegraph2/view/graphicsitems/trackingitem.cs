@@ -95,11 +95,11 @@ namespace ZusiCLIProject.Routegraph2
 
       try
       {
-        //TabViewModel? zdbTab = DataManager.Instance.Tabs.FirstOrDefault(t => t.Title == DataManager.Instance.tab_title_routegraph);
+        //TabViewModel? zdbTab = TrackingDaten.Instance.Tabs.FirstOrDefault(t => t.Title == TrackingDaten.Instance.tab_title_routegraph);
         //if (zdbTab.RouteGraphContent != null) // **TEST * *
         //{
         //RouteGraph2Control routeGraph2Control = zdbTab.RouteGraphContent as RouteGraph2Control;
-        DataManager.Instance.routeGraph2Control.ZentriereView(Pos.X, Pos.Y);
+        TrackingDaten.Instance.routeGraph2Control.ZentriereView(Pos.X, Pos.Y);
         //}
       }
       catch

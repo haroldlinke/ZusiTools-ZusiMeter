@@ -11,7 +11,7 @@ namespace ZusiMeter.Data
   {
     private static readonly ILog _log = LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
     private static readonly Dictionary<string, Dictionary<string, string>> _translations = new();
-    //public static string CurrentLanguage { get; set; } = "de";
+    public static string CurrentLanguage { get; set; } = "de"; // V8.1.0: vorher im DataManager
 
     public static void Load()
     {
@@ -55,7 +55,7 @@ namespace ZusiMeter.Data
       germanText = germanText.Trim();
       if (_translations.TryGetValue(germanText, out var dict))
       {
-        if (dict.TryGetValue(DataManager.CurrentLanguage, out var result))
+        if (dict.TryGetValue(CurrentLanguage, out var result))
           return result;
       }
       else
