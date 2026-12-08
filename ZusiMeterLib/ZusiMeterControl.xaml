@@ -1,4 +1,4 @@
-<!-- ZusiMeterControl.xaml - Version: 8.8.6-osm.104 (2026-12-06) - App-Modus (Reiter "ZusiMeterApp"): Menue, Zurueck/Ohne Rand in der Statusleiste, Seiten mit ZusiMeter-Daten, Stil fuer das Layout-Raster -->
+﻿<!-- ZusiMeterControl.xaml - Version: 8.8.6-osm.104 (2026-12-06) - App-Modus (Reiter "ZusiMeterApp"): Menue, Zurueck/Ohne Rand in der Statusleiste, Seiten mit ZusiMeter-Daten, Stil fuer das Layout-Raster -->
 <UserControl x:Class="ZusiMeter.ZusiMeterControl"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -149,18 +149,22 @@
                        Visibility="{Binding MissingConfiguration, Converter={StaticResource BoolToVisibilityConverter}, ElementName=ZusiMeterControl}"/>-->
             <TextBlock Text=" " Margin="0,0,6,0" VerticalAlignment="Center"/>
 
+            <!-- ZusiMeterLib 8.0.2: Verbindungsanzeige wieder an ZusiConnectionState gebunden (war in der ZusiStart-Fassung leer) -->
             <Ellipse Width="12" Height="12" Stroke="Black" Margin="0,0,3,0" x:Name="IPStatus"
-                           
-                     ToolTip="Verbindung">
+                     Fill="{Binding ZusiConnectionState, Converter={StaticResource Int2BrushConverter}, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay}"
+                     ToolTip="{Binding ZusiConnectionString, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay, TargetNullValue='Keine Verbindung zu Zusi'}">
               <Ellipse.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Verbindung einstellen" Command="{x:Static local:ZusiMeterControl.CommandOptions}"/>
+                  <MenuItem Header="Verbindung einstellen" Command="{x:Static local:ZusiMeterControl.CommandOptions}"
+                            CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}"/> <!-- ZusiMeterLib 8.0.3: Befehl ueber den Verbindungspunkt leiten, sonst bleibt der Menuepunkt deaktiviert, wenn der Fokus ausserhalb des Steuerelements liegt -->
                 </ContextMenu>
               </Ellipse.ContextMenu>
             </Ellipse>
           </StackPanel>
         </StatusBarItem>
       </StatusBar>
+      <!-- ZusiMeterLib 8.0.4: Bildlaufleisten, wenn das Layout nicht in das Fenster passt -->
+      <ScrollViewer x:Name="anzeigeScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
       <Border>
         <Grid>
           <Grid.RowDefinitions>
@@ -288,6 +292,7 @@
             </StackPanel>-->
         </Grid>
       </Border>
+      </ScrollViewer> <!-- ZusiMeterLib 8.0.4 -->
       <!--<Grid>--> <!-- 8.8.6-osm.104 -->
       <Grid DataContext="{Binding Source={x:Static data:DataManager.Instance}}"> <!-- Start- und Editorseite arbeiten wie in der eigenstaendigen App mit dem ZusiMeter-DataManager --> <!-- 8.8.6-osm.104 -->
         <!--<pg:StartPage x:Name="startPage" Visibility="{Binding SelectLayout, ElementName=ZusiMeterControl, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"/>-->
