@@ -2,6 +2,7 @@
 // Frueher stand hier die ganze App-Logik (gleicher Code wie in ZusiStart kopiert). Jetzt bleibt in der exe nur,
 // was es nur in der eigenstaendigen App gibt: Start-Layout von der Kommandozeile, Fensterposition,
 // Eintraege im Zusi-Menue beim Schliessen und das Tracking-Fenster (Streckenplan, OSM-Karte).
+// Das Fenster hat eine feste, vom Anwender einstellbare Groesse; Position und Groesse werden beim Beenden gespeichert.
 using log4net;
 using System;
 using System.ComponentModel;
@@ -78,6 +79,14 @@ namespace ZusiMeter
         this.Left = left;
         this.Top = top;
         this.Topmost = this._windowPosition.Topmost;
+        // gespeicherte Fenstergroesse (vom Anwender eingestellt)
+        double width = this._windowPosition.Width;
+        double height = this._windowPosition.Height;
+        if (width >= this.MinWidth && height >= this.MinHeight)
+        {
+          this.Width = Math.Min(width, SystemParameters.VirtualScreenWidth);
+          this.Height = Math.Min(height, SystemParameters.VirtualScreenHeight);
+        }
       }
       catch (Exception ex)
       {
@@ -89,12 +98,14 @@ namespace ZusiMeter
     {
       try
       {
-        if (this.WindowState != WindowState.Normal)
+        // bei maximiertem/minimiertem Fenster die normale Position und Groesse speichern
+        Rect r = this.WindowState == WindowState.Normal ? new Rect(this.Left, this.Top, this.ActualWidth, this.ActualHeight) : this.RestoreBounds;
+        if (r.IsEmpty || r.Width <= 0 || r.Height <= 0)
           return;
-        this._windowPosition.Left = this.Left;
-        this._windowPosition.Top = this.Top;
-        this._windowPosition.Width = this.ActualWidth;
-        this._windowPosition.Height = this.ActualHeight;
+        this._windowPosition.Left = r.Left;
+        this._windowPosition.Top = r.Top;
+        this._windowPosition.Width = r.Width;
+        this._windowPosition.Height = r.Height;
         this._windowPosition.Topmost = this.Topmost;
       }
       catch (Exception ex)
