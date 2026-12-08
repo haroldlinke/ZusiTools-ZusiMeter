@@ -1,7 +1,8 @@
 {
   "profiles": {
     "ZusiMeter": {
-      "commandName": "Project"
+      "commandName": "Project",
+      "commandLineArgs": "C:\\Users\\Harold\\Documents\\ZusiMeterLayouts\\lzb1.zmlf"
     }
   }
 }

@@ -42,7 +42,7 @@ namespace ZusiMeter.Data
     {
       --index;
       for (int index1 = 0; index1 < this._captions.Count; ++index1)
-        this._captions[index1].IsExpanded = index1 == index;
+        this._captions[index1].IsExpanded = false; // index1 == index;
     }
 
     public List<string> GetCaptions()
@@ -54,7 +54,7 @@ namespace ZusiMeter.Data
     {
       base.Initialize();
       for (int index = 0; index < this._captions.Count; ++index)
-        this._captions[index].IsExpanded = index == 0;
+        this._captions[index].IsExpanded = false; // index == 0;
     }
 
     private static void Xrs_ValidationEventHandler(object sender, ValidationEventArgs e)

@@ -178,11 +178,14 @@ namespace ZusiMeter.Controls
 
     public bool SaveLayout(string layoutFile)
     {
+      try {
       ZMLFile zmlFile = new ZMLFile(layoutFile);
       zmlFile.SaveDocument += new ZMLSaveDocumentEventHandler(this.ZmlFile_SaveDocument);
       zmlFile.Save();
       DataManager.Instance.IsLayoutDirty = false;
       return true;
+    }
+      catch { return false; }
     }
 
     public void Undo()
@@ -653,10 +656,11 @@ namespace ZusiMeter.Controls
 
     private void RecalculateSize()
     {
-      int num1 = -1;
-      int num2 = -1;
-      int num3 = -1;
-      int num4 = -1;
+      
+      int max_placeholder_c = -1;
+      int max_placeholder_r = -1;
+      int max_occ_c = -1;
+      int max_occ_r = -1;
       for (int r = 99; r >= 0; --r)
       {
         for (int c = 59; c >= 0; --c)
@@ -665,42 +669,46 @@ namespace ZusiMeter.Controls
           {
             if (this._fieldStates[r, c] == LayoutGrid.FieldState.Occupied)
             {
-              if (c > num3)
-                num3 = c;
-              if (r > num4)
-                num4 = r;
+              if (c > max_occ_c)
+                max_occ_c = c;
+              if (r > max_occ_r)
+                max_occ_r = r;
             }
-            if (c > num1)
-              num1 = c;
-            if (r > num2)
-              num2 = r;
+            if (c > max_placeholder_c)
+              max_placeholder_c = c;
+            if (r > max_placeholder_r)
+              max_placeholder_r = r;
           }
         }
       }
-      int num5;
-      DataManager.Instance.PackedWidth = (double) ((num5 = num3 + 1) * this._colWidth);
-      int num6;
-      DataManager.Instance.PackedHeight = (double) ((num6 = num4 + 1) * this._rowHeight);
-      int val2 = num1 + 2;
-      this.Width = (double) (Math.Max(4, val2) * this._colWidth);
-      int num7 = num2 + (this._background.BackgroundMode == (BackgroundMode)3 ? 5 : 4);
-      this.Height = (double) (num7 * this._rowHeight);
-      while (this.RowDefinitions.Count > num7)
+      int max_occ_c2;
+      DataManager.Instance.PackedWidth = (double) ((max_occ_c2 = max_occ_c + 1) * this._colWidth);
+      int max_occ_r2;
+      DataManager.Instance.PackedHeight = (double) ((max_occ_r2 = max_occ_r + 1) * this._rowHeight);
+      int max_placeholder_c2 = max_placeholder_c + 2;
+      this.Width = (double) (Math.Max(4, max_placeholder_c2) * this._colWidth);
+      int max_placeholder_r2 = max_placeholder_r + (this._background.BackgroundMode == (BackgroundMode)3 ? 5 : 4);
+      this.Height = (double) (max_placeholder_r2 * this._rowHeight);
+      
+      while (this.RowDefinitions.Count > max_placeholder_r2)
         this.RowDefinitions.RemoveAt(this.RowDefinitions.Count - 1);
+      
       GridLength gridLength1 = new GridLength((double) this._rowHeight);
       for (int index = 0; index < this.RowDefinitions.Count; ++index)
         this.RowDefinitions[index].Height = gridLength1;
-      while (this.RowDefinitions.Count < num7)
+      while (this.RowDefinitions.Count < max_placeholder_r2)
         this.RowDefinitions.Add(new RowDefinition()
         {
           Height = gridLength1
         });
-      while (this.ColumnDefinitions.Count > val2)
+      
+      while (this.ColumnDefinitions.Count > max_placeholder_c2)
         this.ColumnDefinitions.RemoveAt(this.ColumnDefinitions.Count - 1);
+    
       GridLength gridLength2 = new GridLength((double) this._colWidth);
       for (int index = 0; index < this.ColumnDefinitions.Count; ++index)
         this.ColumnDefinitions[index].Width = gridLength2;
-      while (this.ColumnDefinitions.Count < val2)
+      while (this.ColumnDefinitions.Count < max_placeholder_c2)
         this.ColumnDefinitions.Add(new ColumnDefinition()
         {
           Width = gridLength2
@@ -832,8 +840,10 @@ namespace ZusiMeter.Controls
 
       public void Release(int rStart, int cStart, int rows, int cols)
       {
+        bool extendedMode = MainWindow.IsOptionSet("EditorExtendedMode");
         this.SetState(rStart, cStart, rows, cols, LayoutGrid.FieldState.Locked);
-        this.UpdatePlaceholder();
+        if (!extendedMode)
+          this.UpdatePlaceholder();
       }
 
       public void Reset()

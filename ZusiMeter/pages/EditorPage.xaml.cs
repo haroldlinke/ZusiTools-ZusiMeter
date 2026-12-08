@@ -374,25 +374,25 @@ namespace ZusiMeter.Pages
         switch (num)
         {
           case 1:
-            this.btnCaption1.Content = (object) str;
+            this.btnCaption1.Content = (object)str;
             break;
           case 2:
-            this.btnCaption2.Content = (object) str;
+            this.btnCaption2.Content = (object)str;
             break;
           case 3:
-            this.btnCaption3.Content = (object) str;
+            this.btnCaption3.Content = (object)str;
             break;
           case 4:
-            this.btnCaption4.Content = (object) str;
+            this.btnCaption4.Content = (object)str;
             break;
           case 5:
-            this.btnCaption5.Content = (object) str;
+            this.btnCaption5.Content = (object)str;
             break;
           case 6:
-            this.btnCaption6.Content = (object) str;
+            this.btnCaption6.Content = (object)str;
             break;
           case 7:
-            this.btnCaption7.Content = (object) str;
+            this.btnCaption7.Content = (object)str;
             break;
         }
         ++num;
@@ -402,25 +402,25 @@ namespace ZusiMeter.Pages
         switch (num - 1)
         {
           case 0:
-            this.btnCaption1.Content = (object) null;
+            this.btnCaption1.Content = (object)null;
             break;
           case 1:
-            this.btnCaption2.Content = (object) null;
+            this.btnCaption2.Content = (object)null;
             break;
           case 2:
-            this.btnCaption3.Content = (object) null;
+            this.btnCaption3.Content = (object)null;
             break;
           case 3:
-            this.btnCaption4.Content = (object) null;
+            this.btnCaption4.Content = (object)null;
             break;
           case 4:
-            this.btnCaption5.Content = (object) null;
+            this.btnCaption5.Content = (object)null;
             break;
           case 5:
-            this.btnCaption6.Content = (object) null;
+            this.btnCaption6.Content = (object)null;
             break;
           case 6:
-            this.btnCaption7.Content = (object) null;
+            this.btnCaption7.Content = (object)null;
             break;
         }
       }
