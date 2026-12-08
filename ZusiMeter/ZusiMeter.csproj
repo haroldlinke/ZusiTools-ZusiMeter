@@ -34,24 +34,21 @@
     <PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />
     <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />
     <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.129" />
-    <PackageReference Include="GMap.NET.WinPresentation" Version="2.1.7" />
+    <!-- V8.1.0: GMap kommt ueber Routegraph2Lib (OSM-Hintergrund im Streckenplan); eigene OSM-Karte entfaellt -->
     <PackageReference Include="OggPlayer.WPF" Version="8.0.1" />
     <PackageReference Include="Sovoma" Version="8.0.1" />
     <PackageReference Include="Sovoma.ControlsKit" Version="8.0.1" />
     <PackageReference Include="Sovoma.WPF" Version="8.0.1" />
     <PackageReference Include="System.IO" Version="4.3.0" />
-    <PackageReference Include="ZusiKlassenLib" Version="8.0.14" />
+    <PackageReference Include="ZusiKlassenLib" Version="8.1.0" />
+    <!-- V8.1.0: Streckenplan aus ZusiStart (Routegraph2Lib), bringt ZusiBfpl.dll fuer die Dateidialoge mit -->
+    <PackageReference Include="Routegraph2Lib" Version="8.0.1" />
     <PackageReference Include="ZusiFahrpultLib" Version="8.0.5" />
     <PackageReference Include="ZusiMeterGaugesLib" Version="8.0.3" />
     <PackageReference Include="Zusisuplib" Version="8.0.1" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="ZusiBfpl">
-      <HintPath>dll\ZusiBfpl.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
+<ItemGroup>
     <Folder Include="lib\" />
   </ItemGroup>
   <!-- V8.1.0: Oberflaeche, Daten (GaugePool.xml, zusimeter.xsd, Beispiellayouts, Hilfe) und Bilder kommen aus ZusiMeterLib -->

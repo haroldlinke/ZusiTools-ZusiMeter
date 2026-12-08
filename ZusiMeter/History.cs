@@ -82,7 +82,10 @@ namespace ZusiMeter
   // Änderungen:
   // - Oberfläche, Layoutauswahl, Anzeige, Editor und Optionen kommen aus der gemeinsamen Bibliothek ZusiMeterLib (wie in ZusiStart);
   //   ZusiMeter.exe ist nur noch die Hülle darum (Fenster, Start-Layout von der Kommandozeile, Zusi-Menü, Tracking-Fenster)
-  // - Tracking-Fenster, Streckenplan und OSM-Karte bleiben in der exe (Data/TrackingDaten.cs)
+  // - Tracking-Fenster bleibt in der exe (Data/TrackingDaten.cs)
+  // - Streckenplan: derselbe Routegraph wie in ZusiStart (Bibliothek Routegraph2Lib) mit allen Funktionen von dort,
+  //   z.B. OpenStreetMap als Hintergrund, Zusi-Netz, Visualisierungen, Zug folgen; Einstellungen in Temp\ZusiMeter\routegraph.json
+  // - Die eigene OSM-Karte im Tracking-Fenster entfaellt (OSM ist als Hintergrund im Streckenplan verfuegbar)
 
 }
 

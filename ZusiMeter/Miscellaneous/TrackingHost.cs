@@ -1,6 +1,8 @@
 // TrackingHost.cs - neu (V6.5.4): Anbindung der Baugruppe Tracking aus ZusiMeterGaugesLib 8.0.3 an Karte, Streckenplan und Tracking-Fenster von ZusiMeter.
 // Die Logik stand vorher direkt in der eingebetteten Kopie von ComponentTracking.
+// V8.1.0: Streckenplan aus Routegraph2Lib (Zugmarker in RoutegraphDaten), OSM-Karte entfaellt.
 using System.IO;
+using ZusiCLIProject.Routegraph2;
 using ZusiMeter.Data;
 using ZusiMeterGaugesLib.Interfaces;
 
@@ -12,10 +14,11 @@ namespace ZusiMeter.Miscellaneous
 
     public void UpdatePosition(double utmX, double utmY, int utmZone, double drehwinkelZ)
     {
-      int southhemi = 0;
-      UTM.UtmToLatLon(utmX * 1000, utmY * 1000, utmZone, southhemi, out double lat, out double lon);
-      TrackingDaten.Instance.osmGmapControl?.UpdateMarkerPosition(lat, lon);
-      TrackingDaten.Instance.routeGraph2Control?.UpdateRGMarkerPosition(utmX, utmY, drehwinkelZ);
+      //int southhemi = 0;                                                                         // V8.1.0: OSM-Karte entfaellt
+      //UTM.UtmToLatLon(utmX * 1000, utmY * 1000, utmZone, southhemi, out double lat, out double lon); // V8.1.0
+      //TrackingDaten.Instance.osmGmapControl?.UpdateMarkerPosition(lat, lon);                     // V8.1.0
+      //TrackingDaten.Instance.routeGraph2Control?.UpdateRGMarkerPosition(utmX, utmY, drehwinkelZ); // V8.1.0
+      RoutegraphDaten.Instance.rg_trackingItem?.UpdateMarkerPosition(utmX, utmY, drehwinkelZ); // V8.1.0 wie in ZusiStart
     }
 
     public void ZugdateiChanged(string zugDatei)
@@ -34,7 +37,7 @@ namespace ZusiMeter.Miscellaneous
       DirectoryInfo dirInfo = new DirectoryInfo(Path.GetDirectoryName(filePath));
       string fpnFile = dirInfo.Parent.FullName + "\\" + dirInfo.Name + ".fpn";
 
-      TrackingDaten.Instance.routeGraphOpenFile = fpnFile;
+      RoutegraphDaten.Instance.routeGraphOpenFile = fpnFile; // V8.1.0
       TrackingDaten.Instance.UpdateRouteGraph2(fpnFile);
     }
 

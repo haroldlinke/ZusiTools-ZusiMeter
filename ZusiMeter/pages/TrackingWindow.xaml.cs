@@ -84,7 +84,20 @@ namespace ZusiMeter.pages
       if (File.Exists(file))
       {
         var serializer = new XmlLayoutSerializer(DockManager);
-        serializer.Deserialize(file);
+        // V8.1.0: die OSM-Karte gibt es nicht mehr - in alten gespeicherten Anordnungen ueberspringen
+        serializer.LayoutSerializationCallback += (s, args) =>
+        {
+          if (args.Model?.ContentId == "OSMMap")
+            args.Cancel = true;
+        };
+        try
+        {
+          serializer.Deserialize(file);
+        }
+        catch (Exception ex)
+        {
+          _log.Warn("Anordnung des Tracking-Fensters konnte nicht geladen werden: " + ex.Message);
+        }
       }
     }
 
