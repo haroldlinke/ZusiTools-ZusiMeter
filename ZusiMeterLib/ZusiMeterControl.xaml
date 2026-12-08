@@ -155,7 +155,8 @@
                      ToolTip="{Binding ZusiConnectionString, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay, TargetNullValue='Keine Verbindung zu Zusi'}">
               <Ellipse.ContextMenu>
                 <ContextMenu>
-                  <MenuItem Header="Verbindung einstellen" Command="{x:Static local:ZusiMeterControl.CommandOptions}"/>
+                  <MenuItem Header="Verbindung einstellen" Command="{x:Static local:ZusiMeterControl.CommandOptions}"
+                            CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType={x:Type ContextMenu}}}"/> <!-- ZusiMeterLib 8.0.3: Befehl ueber den Verbindungspunkt leiten, sonst bleibt der Menuepunkt deaktiviert, wenn der Fokus ausserhalb des Steuerelements liegt -->
                 </ContextMenu>
               </Ellipse.ContextMenu>
             </Ellipse>

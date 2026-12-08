@@ -633,9 +633,34 @@ namespace ZusiMeter
       if (!string.IsNullOrEmpty(this._startLayout)) // 8.8.6-osm.104
         this.Dispatcher.BeginInvoke(new Action<string>(s => this.LoadLayout2(s)), DispatcherPriority.Loaded, this._startLayout); // 8.8.6-osm.104
       else // 8.8.6-osm.104
+      { // ZusiMeterLib 8.0.3
         this.ZurLayoutauswahl(); // 8.8.6-osm.104
+        this.VerbindungOhneLayoutAufbauen(); // ZusiMeterLib 8.0.3
+      } // ZusiMeterLib 8.0.3
       ZusiMeterControl._log.Info("ZusiMeter: App-Modus gestartet" + (this._ohneRand ? " (Fenster ohne Rand)" : "")); // 8.8.6-osm.104
     } // 8.8.6-osm.104
+
+    // ZusiMeterLib 8.0.3: In der Layoutauswahl schon mit Zusi verbinden (ohne Anzeigen), damit der Verbindungspunkt
+    // den Zustand zeigt - wie "Verbindung testen" in den Optionen. Der FahrpultClient versucht es weiter, bis Zusi laeuft.
+    // Beim Laden eines Layouts wird die Verbindung mit den Werten des Layouts neu aufgebaut.
+    private void VerbindungOhneLayoutAufbauen()
+    {
+      try
+      {
+        if (this.MissingConfiguration)
+          return;
+        this._gaugeIds.Clear();
+        this._gaugeProgIds.Clear();
+        this.DisconnectFahrpult();
+        this.CreateFahrpult();
+        this.ZusiConnectionState = 0;
+        this.ConnectFahrpult();
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Verbindung in der Layoutauswahl: " + ex.Message);
+      }
+    }
 
     // 8.8.6-osm.104: Startseite mit Layoutauswahl anzeigen (wie OnBack der eigenstaendigen App)
     private void ZurLayoutauswahl() // 8.8.6-osm.104
@@ -1267,6 +1292,7 @@ namespace ZusiMeter
           return; // 8.8.6-osm.104
         this.DisconnectFahrpult(); // 8.8.6-osm.104
         this.ZurLayoutauswahl(); // 8.8.6-osm.104
+        this.VerbindungOhneLayoutAufbauen(); // ZusiMeterLib 8.0.3
         return; // 8.8.6-osm.104
       } // 8.8.6-osm.104
       //if (WindowStyle == WindowStyle.None)
@@ -1309,6 +1335,8 @@ namespace ZusiMeter
         if (this.ZusiConfiguration != ZusiConfigurationMode.AutoDetect)
           return;
         this.MissingConfiguration = false;
+        if (this.AppModus && this.SelectLayout && this._fahrpult == null) // ZusiMeterLib 8.0.3: Zusi gefunden - in der Layoutauswahl gleich verbinden
+          this.VerbindungOhneLayoutAufbauen(); // ZusiMeterLib 8.0.3
       }));
     }
 
