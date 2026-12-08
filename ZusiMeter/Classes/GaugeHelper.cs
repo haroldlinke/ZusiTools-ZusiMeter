@@ -8,10 +8,10 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using ZusiMeterGaugesLib.Components;
-using ZusiMeterGaugesLib.CompoundGauges;
-using ZusiMeterGaugesLib.Controls;
-using ZusiMeterGaugesLib.Gauges;
+using ZusiMeter.ZusiMeterGaugesLib.Components;
+using ZusiMeter.ZusiMeterGaugesLib.CompoundGauges;
+using ZusiMeter.ZusiMeterGaugesLib.Controls;
+using ZusiMeter.ZusiMeterGaugesLib.Gauges;
 using ZusiMeter.Controls;
 
 #nullable disable

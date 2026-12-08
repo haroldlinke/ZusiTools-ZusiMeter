@@ -366,12 +366,16 @@
 		<Component type="ComponentZugbeeinflussungA" displayName="Zugbeeinflussung (Indusi/PZB)" sizeY="2"/>
 		<Component type="ComponentFahrsperre" displayName="Zugbeeinflussung (Fahrsperre)" sizeY="2"/>
 		<Component type="ComponentLZB" displayName="Zugbeeinflussung (LZB)" sizeY="2"/>
+    <Component type="ComponentETCS" displayName="Zugbeeinflussung (ETCS)" sizeY="2"/>
+    <Component type="ComponentZBS" displayName="Zugbeeinflussung (ZBS)" sizeY="2"/>
     <Component type="ComponentPZB_LZB" displayName="Zugbeeinflussung (PZB/LZB)" sizeY="2"/>
+    <Component type="ComponentPZB_LZB_ETCS" displayName="Zugbeeinflussung (PZB/LZB/ETCS)" sizeY="2"/>
+    <Component type="ComponentTracking" displayName="Tracking"/>
   </Components>
 
 	<TextGauges>
 		<!-- **** Accelerometer **** -->
-		<Gauge displayGroup="Accelerometer" Name="Fahren/Bremsen" FtdID="BeschleunigungX" Unit="Beschleunigung" NumDecimals="2" style="ChronometerText"/>
+		<Gauge displayGroup="Accelerometer" Name="Fahren/Bremsen" FtdID="BeschleunigungX" Unit="Beschleunigung" NumDecimals="2"/>
 		<Gauge displayGroup="Accelerometer" displayName="Seitenbeschleunigung" Name="Seitenbeschl." FtdID="BeschleunigungY" Unit="Beschleunigung" NumDecimals="2"/>
 		<Gauge displayGroup="Accelerometer" displayName="Vertikaleschleunigung" Name="Vertikalbeschl." FtdID="BeschleunigungZ" Unit="Beschleunigung" NumDecimals="2"/>
 		<Gauge displayGroup="Accelerometer" displayName="Beschleunigung X-Achse" Name="Beschl. X-Achse" FtdID="DrehBeschleunigungX" Unit="Drehbeschleunigung" NumDecimals="2"/>
@@ -511,7 +515,11 @@
 		<Component type="ComponentZugbeeinflussungA" displayName="Zugbeeinflussung (Indusi/PZB)" sizeX="2" sizeY="3" style="ComponentZugbeeinflussungText"/>
 		<Component type="ComponentFahrsperre" displayName="Zugbeeinflussung (Fahrsperre)" sizeX="2" sizeY="3" style="ComponentFahrsperreText"/>
 		<Component type="ComponentLZB" displayName="Zugbeeinflussung (LZB)" sizeX="2" sizeY="3" style="ComponentLZBText"/>
+    <Component type="ComponentETCS" displayName="Zugbeeinflussung (ETCS)" sizeX="2" sizeY="3" style="ComponentETCSText"/>
+    <Component type="ComponentZBS" displayName="Zugbeeinflussung (ZBS)" sizeX="2" sizeY="3" style="ComponentZBSText"/>
     <Component type="ComponentPZB_LZB" displayName="Zugbeeinflussung (PZB/LZB)" sizeX="2" sizeY="3" style="ComponentPZB_LZBText"/>
+    <Component type="ComponentPZB_LZB_ETCS" displayName="Zugbeeinflussung (PZB/LZB/ETCS)" sizeX="2" sizeY="3" style="ComponentPZB_LZB_ETCSText"/>
+    <Component type="ComponentTracking" displayName="Tracking" sizeX="2" style="ComponentTrackingText"/>
 
   </TextComponents>
 

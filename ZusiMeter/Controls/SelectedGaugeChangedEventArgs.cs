@@ -5,7 +5,7 @@
 // Assembly location: D:\data\Development\ZUSI-Tools\ZusiMeter\ZusiMeter_decomp\ZusiMeter.exe
 
 using System;
-using ZusiMeterGaugesLib.Interfaces;
+using ZusiMeter.ZusiMeterGaugesLib.Interfaces;
 
 #nullable disable
 namespace ZusiMeter.Controls

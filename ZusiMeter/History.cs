@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Controls;
-using ZusiMeterGaugesLib.CompoundGauges;
+using ZusiMeter.ZusiMeterGaugesLib.CompoundGauges;
 
 namespace ZusiMeter
 {
@@ -68,6 +68,15 @@ namespace ZusiMeter
   // - Mit Rechtsklick auf Verbidnungsicon rechts, kann in die Verbindugseinstellungen gewechselt werden.
   // - Aus Layoutanzeige oder Layoutbearbeiten zurück zur Layoutauswahl über Menü-Datei-Zurück zur Layoutauswahl.
 
+  // 8.0.1 - 10.1.2026
+  // Änderungen:
+  // - update auf Net 8.0
+  // - added Tracking Component with OSM-Gmap and Routegraph
+
+  // 8.0.2 - 18.1.2026
+  // Änderungen:
+  // - componenttracking -> componentcontrol (removes display parameters)
+  // - Component PZB/LZB: new Displaymode 3 for Indusi I60 variants
 
 }
 

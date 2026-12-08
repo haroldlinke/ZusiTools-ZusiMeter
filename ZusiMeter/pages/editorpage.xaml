@@ -5,8 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:ZusiMeter.Pages"
              xmlns:ctrls="clr-namespace:ZusiMeter.Controls"
-             xmlns:gcv="clr-namespace:ZusiMeterGaugesLib.Converter;assembly=ZusiMeterGaugesLib"
-             xmlns:common="clr-namespace:ZusiMeterGaugesLib.Common;assembly=ZusiMeterGaugesLib"
+             xmlns:gcv="clr-namespace:ZusiMeter.ZusiMeterGaugesLib.Converter"
+             xmlns:common="clr-namespace:ZusiMeter.ZusiMeterGaugesLib.Common"
              xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
              x:Name="editorPage" Background="{DynamicResource NewBackgroundBrush}" SnapsToDevicePixels="true"
              UseLayoutRounding="true">
@@ -118,7 +118,8 @@
                   ItemsSource="{Binding ToolBox, Mode=OneWay}" Background="{x:Null}">
           <ItemsControl.ItemContainerStyle>
             <Style TargetType="{x:Type TreeViewItem}">
-              <Setter Property="TreeViewItem.IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+              <!--<Setter Property="TreeViewItem.IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>-->
+              <Setter Property="TreeViewItem.IsExpanded" Value="False"/>
               <Setter Property="Control.Foreground" Value="WhiteSmoke"/>
               <Style.Triggers>
                 <DataTrigger Binding="{Binding Anything}" Value="True">

@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Windows.Data;
 using ZusiMeter;
-using ZusiMeterGaugesLib.Extensions;
+using ZusiMeter.ZusiMeterGaugesLib.Extensions;
 
 namespace ZusiMeter.Converter
 {

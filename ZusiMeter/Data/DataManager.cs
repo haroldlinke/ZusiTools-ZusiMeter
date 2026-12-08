@@ -6,23 +6,31 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
-using ZusiMeter.Miscellaneous;
-using ZusiMeter.Properties;
+using ZusiCLIProject.Routegraph2;
 using ZusiMeter;
-using System.ComponentModel;
-using System.Diagnostics;
+using ZusiMeter.Miscellaneous;
+using ZusiMeter.pages;
+using ZusiMeter.Properties;
 
 #nullable disable
 namespace ZusiMeter.Data
 {
+  public record UtmBounds(double MinE, double MinN, double MaxE, double MaxN);
+  public record CanvasBounds(double MinX, double MinY, double MaxX, double MaxY);
+
   public class DataManager : DependencyObject
   {
+    public MainWindow main_window;
+    public TrackingWindow trackingWindow;
+
     private static DataManager __instance = (DataManager) null;
     private readonly ObservableCollection<string> _layoutFiles = new ObservableCollection<string>();
     private readonly ObservableCollection<ToolBoxViewModel> _toolBox = new ObservableCollection<ToolBoxViewModel>();
@@ -44,6 +52,24 @@ namespace ZusiMeter.Data
     public static readonly DependencyProperty ShouldLoggingProperty = DependencyProperty.Register(nameof (ShouldLogging), typeof (bool), typeof (DataManager), new PropertyMetadata((object) false));
     public static readonly DependencyProperty ShowConsoleProperty = DependencyProperty.Register(nameof (ShowConsole), typeof (bool), typeof (DataManager), new PropertyMetadata((object) false));
     public static readonly DependencyProperty UpdateBorderOffsetProperty = DependencyProperty.Register(nameof (UpdateBorderOffset), typeof (double), typeof (DataManager), new PropertyMetadata((object) 300.0));
+
+    public bool framelesswindow_already_loaded = false;
+
+    // routegraph related
+    public RouteGraph2Control routeGraph2Control;
+    public OSMGmap.OSMGmapControl osmGmapControl;
+
+    public TrackingItem rg_trackingItem = null;
+
+    public int utm_dx = 0;
+    public int utm_dy = 0;
+    public UtmBounds utmBounds = new UtmBounds(0, 0, 0, 0);
+    public CanvasBounds canvasBounds = new CanvasBounds(0, 0, 0, 0);
+    public string routeGraphOpenFile = "";
+
+    // localisationmanager related
+    public static string CurrentLanguage { get; set; } = "de";
+    public static bool CheckLanguage = false;
 
     //public static readonly DependencyProperty PrivateLayoutFolderProperty = DependencyProperty.Register(nameof(DataManager.PrivateLayoutFolder), typeof(string), typeof(DataManager), new PropertyMetadata((object)"test", new PropertyChangedCallback(DataManager.OnPrivateLayoutFolderChanged)));
 
@@ -266,7 +292,7 @@ namespace ZusiMeter.Data
 
       string path;
 
-      if (MainWindow.IsOptionSet("1"))
+      if (!MainWindow.IsOptionSet("DoNotShowExamples")) // show examples
         {
 
         path = MainWindow.GetCurrentExampleLayoutFolder();

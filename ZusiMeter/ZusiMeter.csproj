@@ -1,8 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net6.0-windows7.0</TargetFramework>
+    <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
     <OutputType>WinExe</OutputType>
-    <LangVersion>9.0</LangVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <UseWPF>true</UseWPF>
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
@@ -12,9 +11,15 @@
     <AssemblyVersion></AssemblyVersion>
     <ApplicationIcon>Resources\zusimeter.ico</ApplicationIcon>
     <StartupObject>ZusiMeter.Startup</StartupObject>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
    </PropertyGroup>
   <ItemGroup>
     <Compile Remove="AsmInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="ZusiMeterGaugesLib\Images\icon.png" />
+    <None Remove="ZusiMeterGaugesLib\Images\IntroTile.png" />
+    <None Remove="ZusiMeterGaugesLib\Images\Wurzelholz.png" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Resources\zusimeter.ico">
@@ -22,15 +27,23 @@
     </Content>
   </ItemGroup>
    <ItemGroup>
-    <PackageReference Include="Sovoma" Version="6.2.1" />
-    <PackageReference Include="Sovoma.WPF" Version="6.7.3" />
+    <PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />
+    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />
+    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.129" />
+    <PackageReference Include="GMap.NET.WinPresentation" Version="2.1.7" />
+    <PackageReference Include="OggPlayer.WPF" Version="8.0.1" />
+    <PackageReference Include="Sovoma" Version="8.0.1" />
+    <PackageReference Include="Sovoma.ControlsKit" Version="8.0.1" />
+    <PackageReference Include="Sovoma.WPF" Version="8.0.1" />
     <PackageReference Include="System.IO" Version="4.3.0" />
-    <PackageReference Include="ZusiFahrpultLib" Version="6.2.4.1" />
-    <PackageReference Include="ZusiMeterGaugesLib" Version="6.5.3.16" />
-    <PackageReference Include="Zusisuplib" Version="1.0.6" />
+    <PackageReference Include="ZusiKlassenLib" Version="8.0.14" />
+    <PackageReference Include="Zusisuplib" Version="8.0.1" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="ZusiBfpl">
+      <HintPath>dll\ZusiBfpl.dll</HintPath>
+    </Reference>
     <Reference Include="ZusiMeter">
       <HintPath>ZusiMeter.dll</HintPath>
     </Reference>
@@ -84,7 +97,7 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="GaugePool.xml">
+    <Content Include="GaugePool_bak2.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -102,6 +115,21 @@
     <Folder Include="lib\" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="ZusiMeterGaugesLib\Images\icon.png" />
+    <Resource Include="ZusiMeterGaugesLib\Images\IntroTile.png" />
+    <Resource Include="ZusiMeterGaugesLib\Images\Wurzelholz.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="ZusiMeterGaugesLib\Resources\QuartzMSRegular.TTF" />
+    <!-- ETCS-Symbole (Level, Betriebsart): alle PNGs im Ordner als WPF-Resource einbinden -->
+    <Resource Include="ZusiMeterGaugesLib\Themes\icons\*.png" />
+    <None Include="ZusiMeterGaugesLib\README.md" />
+    <None Include="ZusiMeterGaugesLib\Resources\rr_meep.ogg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="GaugePool.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="themes\images\graphic.jpg">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -117,5 +145,14 @@
     <None Update="themes\images\window_bkgnd_blue.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    
+  </ItemGroup>
+  <ItemGroup>
+    <Page Update="ZusiMeterGaugesLib\Themes\Generic.Include.xaml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Page>
+    <Page Update="ZusiMeterGaugesLib\Themes\Generic.xaml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Page>
   </ItemGroup>
 </Project>

@@ -8,7 +8,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Sovoma.ControlsKit;component/Themes/Generic.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/ZusiMeter;component/Themes/Generic.xaml"/>
-        <ResourceDictionary Source="pack://application:,,,/ZusiMeterGaugesLib;component/Themes/Generic.Include.xaml"/>
+        <ResourceDictionary Source="pack://application:,,,/ZusiMeter;component/ZusiMeterGaugesLib/Themes/Generic.Include.xaml"/>
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>

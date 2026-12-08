@@ -1,21 +1,24 @@
-﻿using Sovoma;
+﻿using log4net;
+using Microsoft.Win32;
+using Sovoma;
 using System;
-using System.IO;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing.Text;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using Zusisuplib;
-using System.Drawing.Text;
-using Microsoft.Win32;
 
 namespace ZusiMeter
 {
   class Startup
   {
     private static readonly string _appGuid = "5DED5276-60FF-419F-B64D-864637E44C6C";
+
+    private static readonly ILog _log = LogManager.GetLogger(typeof(App));
 
     private static void create_Registry_entry_HKCU()
     {
@@ -29,13 +32,13 @@ namespace ZusiMeter
       // add menu entry for all users - needs admin rights
       foreach (var userSid in Registry.Users.GetSubKeyNames())
       {
-        CreateZUSIMenuEntryHKUsers(userid: userSid, Bezeichnertext: "ZusiMeter (Layoutauswahl1)", Vatermenu: "SpTBXSubmenuItemKonfiguration", MenuIndex: 17);
+        CreateZUSIMenuEntryHKUsers(userid: userSid, Bezeichnertext: "ZusiMeter (Layoutauswahl)", Vatermenu: "SpTBXSubmenuItemKonfiguration", MenuIndex: 17);
       }
     }
 
 
-    // Registry HKEY_Users for all Users, unfortunately not supported by ZUSI yet
-    static public void ZUSI_write_ext_menuval_to_Regkey(string keyVal, int EntryIdx = 0, string BezeichnerSprache = "Deutsch", string Bezeichnertext = "", string Vatermenu = "", int MenuIndex = 5, string Datei = "", string? Parameter = "")
+    // Registry HKEY_Users for ´defined User
+    static public void ZUSI_write_ext_menuval_to_Regkey_HKUS(string keyVal, int EntryIdx = 0, string BezeichnerSprache = "Deutsch", string Bezeichnertext = "", string Vatermenu = "", int MenuIndex = 5, string Datei = "", string? Parameter = "")
     {
       RegistryKey? key;
 
@@ -153,7 +156,7 @@ namespace ZusiMeter
       
       string menu_keyVal = ((!zusisteamfound) ? (userid+"\\SOFTWARE\\Zusi3\\Fahrsim\\Einstellungen\\Menu" + Bezeichnertext) : (userid + "\\SOFTWARE\\Zusi3\\Fahrsimsteam\\Einstellungen\\Menu" + Bezeichnertext));
       
-      ZUSI_write_ext_menuval_to_Regkey(menu_keyVal, 0, "Deutsch", Bezeichnertext, Vatermenu, MenuIndex, text2, Params);
+      ZUSI_write_ext_menuval_to_Regkey_HKUS(menu_keyVal, 0, "Deutsch", Bezeichnertext, Vatermenu, MenuIndex, text2, Params);
       
     }
 
@@ -165,6 +168,16 @@ namespace ZusiMeter
       bool testflag = false;
 
       Debug.WriteLine("Start ZusiMeter");
+
+      GlobalContext.Properties["LogPath"] = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+      log4net.Config.XmlConfigurator.Configure();
+      _log.Debug(" ");
+      _log.Debug("**************************************************************************");
+      _log.Debug("*");
+      _log.Debug("* ZusiStart started - Version:" + AsmInfo.Version.ToString());
+      _log.Debug("*");
+      _log.Debug("**************************************************************************");
+
       if ((commandLineArgs.Length == 2 && commandLineArgs[1] == "*Installation*") || testflag)
       {
         // Installation only: add ZusiMeter to ZUSI Menu
@@ -172,7 +185,7 @@ namespace ZusiMeter
         create_Registry_entry_HKUS(); // if program runs as administrator menu has to be added to all users
       }
       else
-      { 
+      {
         string? executablePath = Process.GetCurrentProcess().MainModule?.FileName;
 
         if (executablePath != null)

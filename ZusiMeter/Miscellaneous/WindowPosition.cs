@@ -63,7 +63,8 @@ namespace ZusiMeter.Miscellaneous
 
     public WindowPosition()
     {
-      this._iniFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZusiMeter\\window.ini");
+      //this._iniFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZusiMeter\\window.ini");
+      this._iniFilePath = FileHelper.GetTempFilePath("ZusiMeter\\window.ini");
       WindowPosition._log.Debug((object) string.Format("ini file path: {0} ({1})", (object) this._iniFilePath, (object) File.Exists(this._iniFilePath)));
       this._iniFile = new IniFile(this._iniFilePath);
     }
