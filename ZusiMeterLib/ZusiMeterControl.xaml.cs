@@ -474,6 +474,8 @@ namespace ZusiMeter
         new OptionItem() { Key = "ShowNoMoveCloseIcons", Text = "Layoutanzeige ohne Rahmen: Verstecke Verschiebe- und Schließenicon" },
         new OptionItem() { Key = "EditorExtendedMode", Text = "Layouteditor: Erweiterungsmodus einschalten" },
       };
+      if (ZusiMeterHost.Current.FensterAnpassbar) // ZusiMeterLib 8.0.4
+        this.OptionItems.Add(new OptionItem() { Key = OptionFensterAnLayout, Text = "Beim Anzeigen Fenstergröße automatisch an Layout anpassen" }); // ZusiMeterLib 8.0.4
         this.ReadOptions();
 
         this.ObtainLayoutFiles();
@@ -674,6 +676,7 @@ namespace ZusiMeter
       this.ClearLayout(); // 8.8.6-osm.104
       this._trackWindow = false; // 8.8.6-osm.104
       this.CheckConfiguration(); // 8.8.6-osm.104
+      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.4
     } // 8.8.6-osm.104
 
     // 8.8.6-osm.104: Layout in einem eigenen Fenster ohne Rand anzeigen (eigene Verbindung zu Zusi);
@@ -758,6 +761,104 @@ namespace ZusiMeter
         return true; // 8.8.6-osm.104
       } // 8.8.6-osm.104
     } // 8.8.6-osm.104
+
+    // ZusiMeterLib 8.0.4: Option "Beim Anzeigen Fenstergroesse automatisch an Layout anpassen"
+    public const string OptionFensterAnLayout = "FitWindowToLayout";
+    private Size? _fenstergroesseVorAnpassung;
+
+    // ZusiMeterLib 8.0.4: Fenster an das angezeigte Layout anpassen (nur App-Modus, nur wenn die Anwendung es erlaubt).
+    // Hoechstens so gross wie der Arbeitsbereich des Bildschirms; was dann nicht passt, ist ueber die Bildlaufleisten erreichbar.
+    private void FensterAnLayoutAnpassen()
+    {
+      try
+      {
+        if (!this.AppModus || this._ohneRand || !ZusiMeterHost.Current.FensterAnpassbar || !IsOptionSet(OptionFensterAnLayout))
+          return;
+        Window fenster = Window.GetWindow(this);
+        if (fenster == null || fenster.WindowState != WindowState.Normal)
+          return;
+        if (this._fenstergroesseVorAnpassung == null)
+          this._fenstergroesseVorAnpassung = new Size(fenster.ActualWidth, fenster.ActualHeight);
+        fenster.SizeToContent = SizeToContent.WidthAndHeight;
+        this.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+        {
+          double breite = fenster.ActualWidth;
+          double hoehe = fenster.ActualHeight;
+          fenster.SizeToContent = SizeToContent.Manual;
+          Rect bereich = ArbeitsbereichDesFensters(fenster);
+          fenster.Width = Math.Min(breite, bereich.Width);
+          fenster.Height = Math.Min(hoehe, bereich.Height);
+          if (fenster.Left + fenster.Width > bereich.Right)
+            fenster.Left = Math.Max(bereich.Left, bereich.Right - fenster.Width);
+          if (fenster.Top + fenster.Height > bereich.Bottom)
+            fenster.Top = Math.Max(bereich.Top, bereich.Bottom - fenster.Height);
+        }));
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Fenster an Layout anpassen: " + ex.Message);
+      }
+    }
+
+    // ZusiMeterLib 8.0.4: Groesse vor der automatischen Anpassung wiederherstellen (zurueck zur Layoutauswahl,
+    // und vor dem Speichern der Fenstergroesse beim Beenden der Anwendung)
+    public void FenstergroesseZuruecksetzen()
+    {
+      try
+      {
+        if (this._fenstergroesseVorAnpassung == null)
+          return;
+        Size groesse = this._fenstergroesseVorAnpassung.Value;
+        this._fenstergroesseVorAnpassung = null;
+        Window fenster = Window.GetWindow(this);
+        if (fenster == null)
+          return;
+        fenster.SizeToContent = SizeToContent.Manual;
+        if (fenster.WindowState != WindowState.Normal)
+          return;
+        fenster.Width = groesse.Width;
+        fenster.Height = groesse.Height;
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Fenstergroesse zuruecksetzen: " + ex.Message);
+      }
+    }
+
+    // Arbeitsbereich (ohne Taskleiste) des Bildschirms, auf dem das Fenster steht, in WPF-Einheiten
+    private static Rect ArbeitsbereichDesFensters(Window fenster)
+    {
+      try
+      {
+        IntPtr hwnd = new System.Windows.Interop.WindowInteropHelper(fenster).Handle;
+        IntPtr monitor = MonitorFromWindow(hwnd, 2 /* MONITOR_DEFAULTTONEAREST */);
+        MONITORINFO info = new MONITORINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf(typeof(MONITORINFO)) };
+        if (monitor != IntPtr.Zero && GetMonitorInfo(monitor, ref info))
+        {
+          PresentationSource quelle = PresentationSource.FromVisual(fenster);
+          System.Windows.Media.Matrix umrechnung = quelle?.CompositionTarget?.TransformFromDevice ?? System.Windows.Media.Matrix.Identity;
+          Point obenLinks = umrechnung.Transform(new Point(info.rcWork.Left, info.rcWork.Top));
+          Point untenRechts = umrechnung.Transform(new Point(info.rcWork.Right, info.rcWork.Bottom));
+          return new Rect(obenLinks, untenRechts);
+        }
+      }
+      catch
+      {
+      }
+      return SystemParameters.WorkArea;
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public int dwFlags; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
 
     // ZusiMeterLib 8.0.1: zuletzt geladenes Layout (z.B. fuer den Eintrag "ZusiMeter (Letztes Layout)" im Zusi-Menue)
     public string AktuelleLayoutDatei => this._curentlayoutfile;
@@ -1735,6 +1836,7 @@ namespace ZusiMeter
           //} // 8.8.6-osm.103
           this.AnzeigenIdsSammeln(); // 8.8.6-osm.103
           this.ConnectFahrpult();
+          this.FensterAnLayoutAnpassen(); // ZusiMeterLib 8.0.4
           //if (WindowPosition.IsValid)
           //{
           //  this.Left = WindowPosition.Left;

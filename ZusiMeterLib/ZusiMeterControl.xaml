@@ -163,6 +163,8 @@
           </StackPanel>
         </StatusBarItem>
       </StatusBar>
+      <!-- ZusiMeterLib 8.0.4: Bildlaufleisten, wenn das Layout nicht in das Fenster passt -->
+      <ScrollViewer x:Name="anzeigeScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
       <Border>
         <Grid>
           <Grid.RowDefinitions>
@@ -290,6 +292,7 @@
             </StackPanel>-->
         </Grid>
       </Border>
+      </ScrollViewer> <!-- ZusiMeterLib 8.0.4 -->
       <!--<Grid>--> <!-- 8.8.6-osm.104 -->
       <Grid DataContext="{Binding Source={x:Static data:DataManager.Instance}}"> <!-- Start- und Editorseite arbeiten wie in der eigenstaendigen App mit dem ZusiMeter-DataManager --> <!-- 8.8.6-osm.104 -->
         <!--<pg:StartPage x:Name="startPage" Visibility="{Binding SelectLayout, ElementName=ZusiMeterControl, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"/>-->

@@ -35,6 +35,13 @@ namespace ZusiMeter
     /// <summary>true: "Layout zu ZUSI-Autostart hinzufuegen" ist moeglich (nur in der eigenstaendigen ZusiMeter-App sinnvoll).</summary>
     bool AutostartMoeglich { get; }
 
+    /// <summary>
+    /// ZusiMeterLib 8.0.4: true, wenn das Fenster, in dem das Control steht, ihm allein gehoert und an das Layout
+    /// angepasst werden darf (Option "Beim Anzeigen Fenstergroesse automatisch an Layout anpassen").
+    /// false z.B. als Reiter in ZusiStart.
+    /// </summary>
+    bool FensterAnpassbar { get; }
+
     /// <summary>Das Control hat im Anzeige-Modus sein Layout geladen und verarbeitet ab jetzt Daten.</summary>
     void ControlAktiv(ZusiMeterControl control);
   }
@@ -69,6 +76,7 @@ namespace ZusiMeter
     public virtual string ZusiMeterOrdner => Path.Combine(AppContext.BaseDirectory, "ZusiMeter");
     public virtual string InfoText => null;
     public virtual bool AutostartMoeglich => true;
+    public virtual bool FensterAnpassbar => true; // ZusiMeterLib 8.0.4
     public virtual void ControlAktiv(ZusiMeterControl control) { }
   }
 }

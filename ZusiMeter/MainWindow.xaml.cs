@@ -50,6 +50,7 @@ namespace ZusiMeter
         e.Cancel = true;
         return;
       }
+      this._zusiMeter.FenstergroesseZuruecksetzen(); // vom Anwender eingestellte Groesse speichern, nicht die an das Layout angepasste
       this.PositionSpeichern();
       this._zusiMeter.ZusiMenueEintraegeSetzen();
     }
