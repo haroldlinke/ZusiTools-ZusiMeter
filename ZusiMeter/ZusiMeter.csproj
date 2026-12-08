@@ -16,10 +16,14 @@
   <ItemGroup>
     <Compile Remove="AsmInfo.cs" />
   </ItemGroup>
+  <!-- V6.5.4: ZusiMeterGaugesLib und ZusiFahrpultLib kommen als NuGet-Pakete; die alten eingebetteten Quellkopien (in .gitignore) nicht mehr mitbauen -->
   <ItemGroup>
-    <None Remove="ZusiMeterGaugesLib\Images\icon.png" />
-    <None Remove="ZusiMeterGaugesLib\Images\IntroTile.png" />
-    <None Remove="ZusiMeterGaugesLib\Images\Wurzelholz.png" />
+    <Compile Remove="ZusiMeterGaugesLib\**;ZusiFahrpultLib\**" />
+    <Page Remove="ZusiMeterGaugesLib\**;ZusiFahrpultLib\**" />
+    <Resource Remove="ZusiMeterGaugesLib\**;ZusiFahrpultLib\**" />
+    <None Remove="ZusiMeterGaugesLib\**;ZusiFahrpultLib\**" />
+    <EmbeddedResource Remove="ZusiMeterGaugesLib\**;ZusiFahrpultLib\**" />
+    <Content Remove="ZusiMeterGaugesLib\**;ZusiFahrpultLib\**" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Resources\zusimeter.ico">
@@ -37,6 +41,8 @@
     <PackageReference Include="Sovoma.WPF" Version="8.0.1" />
     <PackageReference Include="System.IO" Version="4.3.0" />
     <PackageReference Include="ZusiKlassenLib" Version="8.0.14" />
+    <PackageReference Include="ZusiFahrpultLib" Version="8.0.5" />
+    <PackageReference Include="ZusiMeterGaugesLib" Version="8.0.3" />
     <PackageReference Include="Zusisuplib" Version="8.0.1" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
   </ItemGroup>
@@ -115,18 +121,6 @@
     <Folder Include="lib\" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="ZusiMeterGaugesLib\Images\icon.png" />
-    <Resource Include="ZusiMeterGaugesLib\Images\IntroTile.png" />
-    <Resource Include="ZusiMeterGaugesLib\Images\Wurzelholz.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <Resource Include="ZusiMeterGaugesLib\Resources\QuartzMSRegular.TTF" />
-    <!-- ETCS-Symbole (Level, Betriebsart): alle PNGs im Ordner als WPF-Resource einbinden -->
-    <Resource Include="ZusiMeterGaugesLib\Themes\icons\*.png" />
-    <None Include="ZusiMeterGaugesLib\README.md" />
-    <None Include="ZusiMeterGaugesLib\Resources\rr_meep.ogg" />
-  </ItemGroup>
-  <ItemGroup>
     <None Update="GaugePool.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -146,13 +140,5 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="ZusiMeterGaugesLib\Themes\Generic.Include.xaml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Page>
-    <Page Update="ZusiMeterGaugesLib\Themes\Generic.xaml">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Page>
   </ItemGroup>
 </Project>

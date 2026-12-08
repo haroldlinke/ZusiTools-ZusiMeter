@@ -43,16 +43,16 @@ using ZusiMeter.Options;
 using ZusiMeter.pages;
 using ZusiMeter.Pages;
 using ZusiMeter.Properties;
-using ZusiMeter.ZusiMeterGaugesLib.Common;
-using ZusiMeter.ZusiMeterGaugesLib.Components;
-using ZusiMeter.ZusiMeterGaugesLib.Controls;
-using ZusiMeter.ZusiMeterGaugesLib.DigitalGauges;
-using ZusiMeter.ZusiMeterGaugesLib.Editors;
-using ZusiMeter.ZusiMeterGaugesLib.GaugeTemplates;
-using ZusiMeter.ZusiMeterGaugesLib.Interfaces;
-using ZusiMeter.ZusiMeterGaugesLib.Managers;
-using ZusiMeter.ZusiMeterGaugesLib.TheRailRunner;
-using ZusiMeter.ZusiMeterGaugesLib.Utils;
+using ZusiMeterGaugesLib.Common;
+using ZusiMeterGaugesLib.Components;
+using ZusiMeterGaugesLib.Controls;
+using ZusiMeterGaugesLib.DigitalGauges;
+using ZusiMeterGaugesLib.Editors;
+using ZusiMeterGaugesLib.GaugeTemplates;
+using ZusiMeterGaugesLib.Interfaces;
+using ZusiMeterGaugesLib.Managers;
+using ZusiMeterGaugesLib.TheRailRunner;
+using ZusiMeterGaugesLib.Utils;
 //using ZusiMeter.Properties;
 using Zusisuplib;
 //using System.Windows.Forms;
@@ -444,6 +444,7 @@ namespace ZusiMeter
       this._willIPBoardSwitchVisible = this.IsIPBoardSwitchVisible;
 
       DataManager.Instance.main_window = this;
+      ZusiMeterGaugesLib.Interfaces.TrackingHost.Current = new ZusiMeter.Miscellaneous.ZusiMeterTrackingHost(); // V6.5.4: Baugruppe Tracking aus ZusiMeterGaugesLib
     }
 
     private void MainWindow_Closing(object sender, CancelEventArgs e)

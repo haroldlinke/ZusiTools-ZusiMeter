@@ -8,7 +8,7 @@ using System.CodeDom.Compiler;
 using System.Configuration;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using ZusiMeter.ZusiMeterGaugesLib.Common;
+using ZusiMeterGaugesLib.Common;
 
 #nullable disable
 namespace ZusiMeter.Properties

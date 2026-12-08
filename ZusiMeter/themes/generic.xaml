@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:cv="clr-namespace:ZusiMeter.Converter"
                     xmlns:slcv="clr-namespace:Sovoma.WPF.Converter;assembly=Sovoma.WPF"
-                    xmlns:zcv="clr-namespace:ZusiMeter.ZusiMeterGaugesLib.Converter"
+                    xmlns:zcv="clr-namespace:ZusiMeterGaugesLib.Converter;assembly=ZusiMeterGaugesLib"
                     xmlns:xc="http://schemas.xceed.com/wpf/xaml/toolkit">
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/ZusiMeter;component/Themes/Generic.LayoutGrid.xaml"/>

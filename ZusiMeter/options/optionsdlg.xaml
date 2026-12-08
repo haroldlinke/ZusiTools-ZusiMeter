@@ -8,7 +8,7 @@
         xmlns:data="clr-namespace:ZusiMeter.Data"
         xmlns:v="clr-namespace:ZusiMeter.ValidationRules"
         xmlns:swc="clr-namespace:Sovoma.WPF.Converter;assembly=Sovoma.WPF"
-        xmlns:cm="clr-namespace:ZusiMeter.ZusiMeterGaugesLib.Common"
+        xmlns:cm="clr-namespace:ZusiMeterGaugesLib.Common;assembly=ZusiMeterGaugesLib"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         Title="ZusiMeter Options" Height="350" Width="400" UseLayoutRounding="true" SnapsToDevicePixels="true"
         ResizeMode="NoResize" ShowInTaskbar="false"

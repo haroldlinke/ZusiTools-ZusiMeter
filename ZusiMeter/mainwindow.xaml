@@ -7,7 +7,7 @@
         xmlns:pg="clr-namespace:ZusiMeter.Pages"
         xmlns:data="clr-namespace:ZusiMeter.Data"
         xmlns:cv="clr-namespace:ZusiMeter.Converter"
-        xmlns:c="clr-namespace:ZusiMeter.ZusiMeterGaugesLib.Controls"
+        xmlns:c="clr-namespace:ZusiMeterGaugesLib.Controls;assembly=ZusiMeterGaugesLib"
         xmlns:sl="clr-namespace:Sovoma;assembly=Sovoma"
         xmlns:v="clr-namespace:ZusiMeter.ValidationRules"
         xmlns:ad="https://github.com/Dirkster99/AvalonDock"

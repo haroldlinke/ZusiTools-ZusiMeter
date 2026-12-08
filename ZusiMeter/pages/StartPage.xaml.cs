@@ -12,7 +12,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
-using ZusiMeter.ZusiMeterGaugesLib.Controls;
+using ZusiMeterGaugesLib.Controls;
 
 #nullable disable
 namespace ZusiMeter.Pages

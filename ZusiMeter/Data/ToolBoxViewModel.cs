@@ -12,9 +12,9 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
-using ZusiMeter.ZusiMeterGaugesLib.Common;
-using ZusiMeter.ZusiMeterGaugesLib.GaugeTemplates;
-using ZusiMeter.ZusiMeterGaugesLib.Interfaces;
+using ZusiMeterGaugesLib.Common;
+using ZusiMeterGaugesLib.GaugeTemplates;
+using ZusiMeterGaugesLib.Interfaces;
 
 #nullable disable
 namespace ZusiMeter.Data
