@@ -1866,13 +1866,13 @@ namespace ZusiMeter
       switch (this.ZusiConfiguration)
       {
         case ZusiConfigurationMode.LocalHost:
-          //this._fahrpult.Autodetect = false;
+          this._fahrpult.Autodetect = false; // ZusiMeterLib 8.0.2: wieder aktiv wie in der eigenstaendigen App (Zusi im Netz per Beacon finden)
           break;
         case ZusiConfigurationMode.AutoDetect:
-          //this._fahrpult.Autodetect = true;
+          this._fahrpult.Autodetect = true; // ZusiMeterLib 8.0.2: wieder aktiv wie in der eigenstaendigen App (Zusi im Netz per Beacon finden)
           break;
         case ZusiConfigurationMode.Manual:
-          //this._fahrpult.Autodetect = false;
+          this._fahrpult.Autodetect = false; // ZusiMeterLib 8.0.2: wieder aktiv wie in der eigenstaendigen App (Zusi im Netz per Beacon finden)
           break;
       }
 
