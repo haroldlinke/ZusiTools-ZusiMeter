@@ -1,0 +1,10 @@
+<!-- ZusiMeterResources.xaml - ZusiMeterLib 8.0.0 (2026-12-08) - alle Stile und Konverter, die ZusiMeterControl und seine Dialoge brauchen.
+     Wird von ZusiMeterControl, OptionsDlg und AboutDlg selbst eingebunden, damit die Bibliothek nicht von den Ressourcen der Anwendung abhaengt. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="pack://application:,,,/Sovoma.ControlsKit;component/Themes/Generic.xaml"/>
+    <ResourceDictionary Source="pack://application:,,,/ZusiMeterGaugesLib;component/Themes/Generic.Include.xaml"/>
+    <ResourceDictionary Source="pack://application:,,,/ZusiMeterLib;component/themes/generic.xaml"/>
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

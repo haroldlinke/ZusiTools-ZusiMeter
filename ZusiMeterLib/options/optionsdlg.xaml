@@ -1,0 +1,181 @@
+﻿<!-- optionsdlg.xaml - Version: 8.8.6-osm.104 (2026-12-06) - fehlenden Stil TextBoxErrorStyle ergaenzt (sonst Absturz beim Oeffnen der ZusiMeter-Optionen) -->
+<Window x:Class="ZusiMeter.Options.OptionsDlg"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ZusiMeter.Options"
+        xmlns:m="clr-namespace:ZusiMeter"
+        xmlns:data="clr-namespace:ZusiMeter.Data"
+        xmlns:v="clr-namespace:ZusiMeter.ValidationRules"
+        xmlns:swc="clr-namespace:Sovoma.WPF.Converter;assembly=Sovoma.WPF"
+        xmlns:cm="clr-namespace:ZusiMeterGaugesLib.Common;assembly=ZusiMeterGaugesLib"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        Title="ZusiMeter Options" Height="350" Width="400" UseLayoutRounding="true" SnapsToDevicePixels="true"
+        ResizeMode="NoResize" ShowInTaskbar="false"
+        WindowStartupLocation="CenterOwner" WindowStyle="ToolWindow"
+        Background="{x:Null}"
+        DataContext="{Binding Source={x:Static data:DataManager.Instance}}">
+
+    <Window.Resources>
+      <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries> <!-- ZusiMeterLib -->
+        <ResourceDictionary Source="pack://application:,,,/ZusiMeterLib;component/themes/ZusiMeterResources.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+        <!-- 8.8.6-osm.104: Stil aus den Themes der eigenstaendigen App (dort global, in ZusiStart nicht vorhanden) -->
+        <Style x:Key="TextBoxErrorStyle" TargetType="{x:Type TextBox}"> <!-- 8.8.6-osm.104 -->
+            <Setter Property="Validation.ErrorTemplate"> <!-- 8.8.6-osm.104 -->
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="Red" BorderThickness="2" CornerRadius="2">
+                            <AdornedElementPlaceholder/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="true">
+                    <Setter Property="FrameworkElement.ToolTip"
+                            Value="{Binding RelativeSource={x:Static RelativeSource.Self}, Path=(Validation.Errors)[0].ErrorContent}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style> <!-- 8.8.6-osm.104 -->
+        <DataTemplate x:Key="optionsListBoxItemTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <!--<TextBlock Text="{Binding Key}"
+                    Margin="10,0,0,0" />-->
+                    <TextBlock Text="{Binding Text}"
+                    Margin="10,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+      </ResourceDictionary>
+     </Window.Resources>
+
+    <Border Padding="12,0,12,6" CornerRadius="6" BorderThickness="6,2"
+        Background="{DynamicResource {x:Static cm:GaugeColors.TileBrushKey}}">
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="{DynamicResource CaptionColor}" Offset="0"/>
+                <GradientStop Color="#FF0099FF" Offset="0.5"/>
+                <GradientStop Color="{DynamicResource CaptionColor}" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition/>
+                <RowDefinition Height="40"/>
+            </Grid.RowDefinitions>
+            <TabControl>
+                <TabItem Header="Verbindungen">
+                    <Grid Background="#FFE5E5E5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Grid.Row="1" Content="Verbindungstyp:" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <RadioButton Content="Zusi läuft auf demselben Computer" GroupName="rbgZusiConn" Margin="10,3,10,3" VerticalAlignment="Center"
+                        IsChecked="{Binding ZusiConfiguration, Converter={StaticResource EnumToBoolConverter }, ConverterParameter=LocalHost}" Grid.Column="2"/>
+                        <RadioButton Grid.Row="1" Content="Zusi•Melder verwenden" GroupName="rbgZusiConn" Margin="10,3,10,3" VerticalAlignment="Center"
+                        IsChecked="{Binding ZusiConfiguration, Converter={StaticResource EnumToBoolConverter }, ConverterParameter=AutoDetect}" Grid.Column="2"/>
+                        <RadioButton Grid.Row="2" Content="Zusi-Verbindung manuell konfigurieren" GroupName="rbgZusiConn" Margin="10,3,10,3" VerticalAlignment="Center"
+                        IsChecked="{Binding ZusiConfiguration, Converter={StaticResource EnumToBoolConverter }, ConverterParameter=Manual}" Grid.Column="2"/>
+                        <Label Content="IP/Hostname:" HorizontalAlignment="Right" Grid.Row="4"/>
+                        <TextBox x:Name="tbxHost" Grid.Column="1" VerticalAlignment="Center"
+                            Style="{StaticResource TextBoxErrorStyle}" Grid.Row="4" Padding="3">
+                            <Binding Path="Host" UpdateSourceTrigger="Default">
+                                <Binding.ValidationRules>
+                                    <v:ValidateHostOrIP/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox>
+                        <Label Grid.Row="5" Content="Port:" HorizontalAlignment="Right"/>
+                        <TextBox x:Name="Port" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center"
+                        Style="{StaticResource TextBoxErrorStyle}" Padding="3" >
+                            <Binding Path="Port" UpdateSourceTrigger="PropertyChanged">
+                                <Binding.ValidationRules>
+                                    <v:ValidatePort/>
+                                </Binding.ValidationRules>
+                            </Binding>
+                        </TextBox>
+                        <Button Command="{x:Static local:OptionsDlg.CommandCheckConnection}" HorizontalAlignment="right"
+                                VerticalAlignment="Center" Style="{DynamicResource DialogButtonStyle}" IsDefault="true"
+                                Margin="10,10,0,10" Content="{Binding Command.Text, RelativeSource={RelativeSource Self}}" Grid.Row="6" Grid.Column="1"/>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="Verzeichnisse">
+                    <Grid Background="#FFE5E5E5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition  Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Label Content="Privates Layout Verzeichnis" HorizontalAlignment="Left" Grid.Row="1"/>
+                        <TextBox x:Name="PrivateLayoutFolder" Grid.Column="0" VerticalAlignment="Center" 
+                                    Style="{StaticResource TextBoxErrorStyle}" Grid.Row="2
+                                 " Padding="3" >
+                            <Binding Path="PrivateLayoutFolder" UpdateSourceTrigger="PropertyChanged">
+                            </Binding>
+                        </TextBox>
+                        <Button Command="{x:Static local:OptionsDlg.CommandDefinePrivateLayoutFolder}" HorizontalAlignment="Left" 
+                                VerticalAlignment="Center" Style="{DynamicResource DialogButtonStyle}" IsDefault="true"
+                                Margin="1,0,0,0" Content="..." Grid.Row="2" Grid.Column="1"/>
+                        <Label Grid.Row="3" Content="Beispiel Layout Verzeichnis:" HorizontalAlignment="Left"/>
+                        <TextBox x:Name="tbxExampleLayoutFolder" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" 
+                                 Style="{StaticResource TextBoxErrorStyle}" Padding="3" >
+                            <Binding Path="ExampleLayoutFolder" UpdateSourceTrigger="PropertyChanged">
+                            </Binding>
+                        </TextBox>
+                        <Button Command="{x:Static local:OptionsDlg.CommandDefineExampleLayoutFolder}" HorizontalAlignment="Left" 
+                                VerticalAlignment="Center" Style="{DynamicResource DialogButtonStyle}" IsDefault="true"
+                                Margin="1,0,0,0" Content="..." Grid.Row="4" Grid.Column="1"/>
+
+
+                        <!--<Label Content="in Arbeit ..." HorizontalAlignment="Center" VerticalAlignment="Center"/>-->
+                    </Grid>
+                </TabItem>
+                <TabItem Header="weitere Optionen">
+                    <Grid Background="#FFE5E5E5">
+                        <xctk:CheckListBox x:Name="OptionsListBox" 
+                            Height="250"
+                            ValueMemberPath="Key" 
+                            SelectedMemberPath="IsSelected"
+                            ItemsSource="{Binding OptionItems}"
+                            ItemTemplate="{StaticResource optionsListBoxItemTemplate}"
+                            SelectedValue="{Binding SelectedValue}"
+                            SelectedItemsOverride="{Binding SelectedItems}" />
+                    </Grid>
+                </TabItem>
+            </TabControl>
+
+            <Button Command="{x:Static local:OptionsDlg.CommandClose}" HorizontalAlignment="Left"
+            VerticalAlignment="Center" Style="{DynamicResource DialogButtonStyle}" IsDefault="true"
+            Margin="1,0,0,0" Content="{Binding Command.Text, RelativeSource={RelativeSource Self}}" Grid.Row="1"/>
+            <Button Command="{x:Static local:OptionsDlg.CommandSave}" HorizontalAlignment="Right"
+            VerticalAlignment="Center" Style="{DynamicResource DialogButtonStyle}" IsDefault="true"
+            Margin="1,0,0,0" Content="{Binding Command.Text, RelativeSource={RelativeSource Self}}" Grid.Row="1"/>
+
+        </Grid>
+    </Border>
+</Window>
