@@ -734,6 +734,23 @@ namespace ZusiMeter
       } // 8.8.6-osm.104
     } // 8.8.6-osm.104
 
+    // ZusiMeterLib 8.0.1: zuletzt geladenes Layout (z.B. fuer den Eintrag "ZusiMeter (Letztes Layout)" im Zusi-Menue)
+    public string AktuelleLayoutDatei => this._curentlayoutfile;
+
+    // ZusiMeterLib 8.0.1: Eintraege im Zusi-Menue setzen, wie beim Schliessen der eigenstaendigen ZusiMeter-App
+    public void ZusiMenueEintraegeSetzen()
+    {
+      try
+      {
+        Zusiaccess.CreateZUSIMenuEntry(Bezeichnertext: "ZusiMeter (Layoutauswahl)", Vatermenu: "SpTBXSubmenuItemKonfiguration", MenuIndex: 17);
+        Zusiaccess.CreateZUSIMenuEntry(Bezeichnertext: "ZusiMeter (Letztes Layout)", Vatermenu: "SpTBXSubmenuItemKonfiguration", MenuIndex: 18, Params: this._curentlayoutfile);
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Zusi-Menue: " + ex.Message);
+      }
+    }
+
     // 8.8.6-osm.104: Pfad der ZusiMeter-Dokumentation (liegt in ZusiStart unter ZusiMeter\help)
     public static string DokuPfad() // 8.8.6-osm.104
     { // 8.8.6-osm.104

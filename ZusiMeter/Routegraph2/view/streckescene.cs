@@ -175,8 +175,8 @@ namespace ZusiCLIProject.Routegraph2
           maxUtmX = Math.Max(maxUtmX, maxX - utm_dx);
           maxUtmY = Math.Max(maxUtmY, maxY - utm_dy);
 
-          DataManager.Instance.utm_dx = utm_dx;
-          DataManager.Instance.utm_dy = utm_dy;
+          TrackingDaten.Instance.utm_dx = utm_dx;
+          TrackingDaten.Instance.utm_dy = utm_dy;
 
           anzahlStreckenelemente++;
           foreach (var elementRichtung in new Strecke.ElementInfo[] { streckenelement.GreenDirectionInfo, streckenelement.BlueDirectionInfo})
@@ -329,11 +329,11 @@ namespace ZusiCLIProject.Routegraph2
       if (streckennetz.Count > 0)
       {
         int radius = 15;
-        DataManager.Instance.rg_trackingItem = new TrackingItem(trackingItemName, radius, m_utmRefPunkt, dpi);
-        DataManager.Instance.rg_trackingItem.Pos = c2;
-        DataManager.Instance.rg_trackingItem.MoveBy(0, 0);
-        //DataManager.Instance.rg_trackingItem.Farbe = Colors.Black;
-        AddChild(DataManager.Instance.rg_trackingItem, null);
+        TrackingDaten.Instance.rg_trackingItem = new TrackingItem(trackingItemName, radius, m_utmRefPunkt, dpi);
+        TrackingDaten.Instance.rg_trackingItem.Pos = c2;
+        TrackingDaten.Instance.rg_trackingItem.MoveBy(0, 0);
+        //TrackingDaten.Instance.rg_trackingItem.Farbe = Colors.Black;
+        AddChild(TrackingDaten.Instance.rg_trackingItem, null);
       }
 
       // TODO: Kreise ohne jegliche Weichen werden nicht als Segmente erkannt.
@@ -367,10 +367,10 @@ namespace ZusiCLIProject.Routegraph2
       maxCanvasX = this.ActualWidth;
       maxCanvasY = this.ActualHeight;
 
-      //DataManager.Instance.m_streckeScene = this;
+      //TrackingDaten.Instance.m_streckeScene = this;
 
-      //DataManager.Instance.utmBounds = new UtmBounds(this.minUtmX, this.minUtmY, this.maxUtmX, this.maxUtmY);
-      //DataManager.Instance.canvasBounds = new CanvasBounds(this.minCanvasX, this.minCanvasY, this.maxCanvasX, this.maxCanvasY);
+      //TrackingDaten.Instance.utmBounds = new UtmBounds(this.minUtmX, this.minUtmY, this.maxUtmX, this.maxUtmY);
+      //TrackingDaten.Instance.canvasBounds = new CanvasBounds(this.minCanvasX, this.minCanvasY, this.maxCanvasX, this.maxCanvasY);
     }
 
     public double minUtmX = 0;

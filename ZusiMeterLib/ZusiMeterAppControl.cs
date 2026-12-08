@@ -12,5 +12,10 @@ namespace ZusiMeter
     internal ZusiMeterAppControl(string startLayout, bool ohneRand) : base(true, startLayout, ohneRand) // 8.8.6-osm.104
     {
     }
+
+    // ZusiMeterLib 8.0.1: Start mit einem Layout (z.B. Kommandozeile der eigenstaendigen ZusiMeter-App, Eintrag im Zusi-Menue)
+    public ZusiMeterAppControl(string startLayout) : base(true, startLayout, false)
+    {
+    }
   }
 }

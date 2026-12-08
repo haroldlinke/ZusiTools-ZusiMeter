@@ -1,0 +1,13 @@
+<!-- MainWindow.xaml - V8.1.0: Hauptfenster der eigenstaendigen ZusiMeter-App.
+     Die ganze Oberflaeche (Layoutauswahl, Anzeige, Editor, Optionen) kommt als ZusiMeterAppControl aus der Bibliothek ZusiMeterLib,
+     die auch ZusiStart verwendet. Das Steuerelement wird im Code-Behind erzeugt, weil es ein Start-Layout von der Kommandozeile bekommen kann. -->
+<Window x:Class="ZusiMeter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sl="clr-namespace:Sovoma;assembly=Sovoma"
+        SnapsToDevicePixels="true" UseLayoutRounding="true"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize" WindowStyle="ToolWindow"
+        Background="{DynamicResource NewBackgroundBrush}" Icon="Resources\zusimeter.ico"
+        Title="{Binding Source={x:Static sl:AsmInfo.Product}}">
+  <ContentControl x:Name="zusiMeterHost"/>
+</Window>

@@ -44,7 +44,7 @@ namespace ZusiCLIProject.Routegraph2
       isInCtor = true;
       InitializeComponent();
       //DefaultTitel = this.Title;
-      DataManager.Instance.routeGraph2Control = this;
+      TrackingDaten.Instance.routeGraph2Control = this;
 
       ActionModulAnfuegen.IsEnabled = !m_streckennetz.IsEmpty;
       ActionOrdnerAnfuegen.IsEnabled = !m_streckennetz.IsEmpty;
@@ -93,9 +93,9 @@ namespace ZusiCLIProject.Routegraph2
 
       Loaded += RouteGraph2Control_Loaded;
 
-      //if (DataManager.Instance.routeGraphOpenFile != "")
+      //if (TrackingDaten.Instance.routeGraphOpenFile != "")
       //{
-      //  ModulOeffnen([DataManager.Instance.routeGraphOpenFile]);
+      //  ModulOeffnen([TrackingDaten.Instance.routeGraphOpenFile]);
       //}
     }
 
@@ -103,10 +103,10 @@ namespace ZusiCLIProject.Routegraph2
     {
       try
       {
-        if (DataManager.Instance.routeGraphOpenFile != "")
+        if (TrackingDaten.Instance.routeGraphOpenFile != "")
         {
-          ModulOeffnen([DataManager.Instance.routeGraphOpenFile]);
-          DataManager.Instance.routeGraphOpenFile = "";
+          ModulOeffnen([TrackingDaten.Instance.routeGraphOpenFile]);
+          TrackingDaten.Instance.routeGraphOpenFile = "";
         }
 
       }
@@ -365,13 +365,13 @@ namespace ZusiCLIProject.Routegraph2
       System.Diagnostics.Debug.WriteLine("Erstellen der Segmente in {0}", timeDiff);
       this.m_streckeView.ResetScene(this.m_streckeScene);
 
-      //DataManager.Instance.m_streckeScene = new StreckeScene(m_streckennetz, visualisierung, m_zeigeBetriebsstellen, ETCSTrustedAreasMenuItem.IsChecked);
+      //TrackingDaten.Instance.m_streckeScene = new StreckeScene(m_streckennetz, visualisierung, m_zeigeBetriebsstellen, ETCSTrustedAreasMenuItem.IsChecked);
 
-      //DataManager.Instance.utmBounds = new UtmBounds(m_streckeScene.minUtmX, m_streckeScene.minUtmY, m_streckeScene.maxUtmX, m_streckeScene.maxUtmY);
-      //DataManager.Instance.canvasBounds = new CanvasBounds(m_streckeScene.minCanvasX, m_streckeScene.minCanvasY, m_streckeScene.maxCanvasX, m_streckeScene.maxCanvasY);
+      //TrackingDaten.Instance.utmBounds = new UtmBounds(m_streckeScene.minUtmX, m_streckeScene.minUtmY, m_streckeScene.maxUtmX, m_streckeScene.maxUtmY);
+      //TrackingDaten.Instance.canvasBounds = new CanvasBounds(m_streckeScene.minCanvasX, m_streckeScene.minCanvasY, m_streckeScene.maxCanvasX, m_streckeScene.maxCanvasY);
 
-      DataManager.Instance.utmBounds = new UtmBounds(m_streckeScene.m_utmRefPunkt.WE*1000, m_streckeScene.m_utmRefPunkt.NS*1000, m_streckeScene.m_utmRefPunkt.WE*1000+m_streckeScene.maxCanvasX, m_streckeScene.m_utmRefPunkt.NS * 1000 +m_streckeScene.maxCanvasY);
-      DataManager.Instance.canvasBounds = new CanvasBounds(0, 0, m_streckeScene.maxCanvasX, m_streckeScene.maxCanvasY);
+      TrackingDaten.Instance.utmBounds = new UtmBounds(m_streckeScene.m_utmRefPunkt.WE*1000, m_streckeScene.m_utmRefPunkt.NS*1000, m_streckeScene.m_utmRefPunkt.WE*1000+m_streckeScene.maxCanvasX, m_streckeScene.m_utmRefPunkt.NS * 1000 +m_streckeScene.maxCanvasY);
+      TrackingDaten.Instance.canvasBounds = new CanvasBounds(0, 0, m_streckeScene.maxCanvasX, m_streckeScene.maxCanvasY);
 
       m_legendeView.Children.Clear();
 
@@ -386,7 +386,7 @@ namespace ZusiCLIProject.Routegraph2
 
     public void set_canvas_min_max()
     {
-      DataManager.Instance.canvasBounds = new CanvasBounds(0, 0, m_streckeScene.ActualWidth, m_streckeScene.ActualHeight);
+      TrackingDaten.Instance.canvasBounds = new CanvasBounds(0, 0, m_streckeScene.ActualWidth, m_streckeScene.ActualHeight);
     }
 
     /** Zeigt einen Dialog zum Oeffnen einer Strecke mit passendem Startverzeichnis und liefert den Dateinamen zurueck. */
@@ -420,7 +420,7 @@ namespace ZusiCLIProject.Routegraph2
     {
       try
       {
-        var overlay = new BusyOverlayWindow{ Owner = DataManager.Instance.trackingWindow };
+        var overlay = new BusyOverlayWindow{ Owner = TrackingDaten.Instance.trackingWindow };
         string single = dateinamen.Single();
         string dateiname = System.IO.Path.GetFileName(single);
 
@@ -587,9 +587,9 @@ namespace ZusiCLIProject.Routegraph2
 
     public void UpdateRGMarkerPosition(double utmX, double utmY, double phi)
     {
-      if (DataManager.Instance.rg_trackingItem != null)
+      if (TrackingDaten.Instance.rg_trackingItem != null)
       {
-        DataManager.Instance.rg_trackingItem.UpdateMarkerPosition(utmX, utmY, phi);
+        TrackingDaten.Instance.rg_trackingItem.UpdateMarkerPosition(utmX, utmY, phi);
       }
 
 

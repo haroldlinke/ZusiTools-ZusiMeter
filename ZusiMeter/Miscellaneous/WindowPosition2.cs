@@ -14,7 +14,7 @@ namespace ZusiMeter.Miscellaneous
 {
   internal class WindowPosition2
   {
-    private static readonly ILog _log = LogManager.GetLogger(typeof (WindowPosition));
+    private static readonly ILog _log = LogManager.GetLogger(typeof (WindowPosition2)); // V8.1.0: WindowPosition liegt jetzt (internal) in ZusiMeterLib
     private string _section = "ZusiMeter";
     private readonly string _iniFilePath;
     private readonly IniFile _iniFile;
