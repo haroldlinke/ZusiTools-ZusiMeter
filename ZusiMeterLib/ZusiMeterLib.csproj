@@ -1,0 +1,56 @@
+<!-- ZusiMeterLib.csproj - 8.0.0 (2026-12-08) - neu: ZusiMeter als einbettbares Control (ZusiMeterControl, ZusiMeterAppControl) fuer ZusiMeter und ZusiStart -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ZusiMeter</RootNamespace>
+    <AssemblyName>ZusiMeterLib</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CS8632;CA1416</NoWarn>
+    <Version>8.0.0</Version>
+    <Authors>Holger Maaß, Harold Linke</Authors>
+    <Copyright>Copyright © 2017-2026 Holger Maaß, Harold Linke</Copyright>
+    <Description>ZusiMeter als WPF-Control: Layoutauswahl, Layoutanzeige und Layouteditor fuer Zusi 3. Wird von ZusiMeter und ZusiStart verwendet.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReleaseNotes>8.0.0: erste Version, aus der ZusiStart-Fassung (ZusiMeterControl mit App-Modus) erstellt; Anbindung an die Anwendung ueber IZusiMeterHost</PackageReleaseNotes>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.129" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
+    <PackageReference Include="OggPlayer.WPF" Version="8.0.1" />
+    <PackageReference Include="Sovoma" Version="8.0.1" />
+    <PackageReference Include="Sovoma.ControlsKit" Version="8.0.1" />
+    <PackageReference Include="Sovoma.WPF" Version="8.0.1" />
+    <PackageReference Include="ZusiFahrpultLib" Version="8.0.5" />
+    <PackageReference Include="ZusiMeterGaugesLib" Version="8.0.3" />
+    <PackageReference Include="Zusisuplib" Version="8.0.1" />
+  </ItemGroup>
+
+  <!-- Bilder der Oberflaeche als WPF-Ressource (pack://application:,,,/ZusiMeterLib;component/...) -->
+  <ItemGroup>
+    <Resource Include="images\*.png;images\*.jpg;about\lgplv3_logo.png" />
+  </ItemGroup>
+
+  <!-- Datendateien: landen im Ausgabeordner der Anwendung unter "ZusiMeter\" (lokal und ueber das NuGet-Paket) -->
+  <ItemGroup>
+    <None Remove="Daten\**" />
+    <Content Include="Daten\**">
+      <Link>ZusiMeter\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Pack>true</Pack>
+      <PackagePath>contentFiles\any\any\ZusiMeter</PackagePath>
+      <PackageCopyToOutput>true</PackageCopyToOutput>
+      <BuildAction>None</BuildAction>
+    </Content>
+  </ItemGroup>
+
+  <!-- ZusiMeterGaugesLib (ZMLFile) liest zusimeter.xsd ohne Pfad, also aus dem Programmordner: dort eine zweite Kopie ablegen -->
+  <ItemGroup>
+    <Content Include="Daten\zusimeter.xsd" Link="zusimeter.xsd" CopyToOutputDirectory="PreserveNewest" Pack="true" PackagePath="contentFiles\any\any" PackageCopyToOutput="true" BuildAction="None" />
+  </ItemGroup>
+
+</Project>

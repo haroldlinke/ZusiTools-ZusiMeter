@@ -1,0 +1,74 @@
+// ZusiMeterHost.cs - ZusiMeterLib 8.0.0 (2026-12-08) - neu: Schnittstelle zwischen ZusiMeterControl und der Anwendung (ZusiMeter, ZusiStart).
+// Ersetzt die direkten Zugriffe der ZusiStart-Fassung auf ZusiStart.Data.DataManager und ZusiStart.Properties.
+using System;
+using System.IO;
+
+namespace ZusiMeter
+{
+  /// <summary>
+  /// Wird von der Anwendung implementiert, die ZusiMeterControl einbettet, und vor dem Erzeugen
+  /// des ersten Controls in <see cref="ZusiMeterHost.Current"/> eingetragen.
+  /// </summary>
+  public interface IZusiMeterHost
+  {
+    /// <summary>
+    /// false: die Einstellungen der Anwendung sind noch nicht geladen. Das Control baut sich dann
+    /// erst beim ersten Anzeigen auf.
+    /// </summary>
+    bool EinstellungenGeladen { get; }
+
+    /// <summary>Anzeige-Modus (nicht App-Modus): ZusiMeter ist eingeschaltet.</summary>
+    bool ZusiMeterEingeschaltet { get; }
+
+    /// <summary>Layoutdatei, die im Anzeige-Modus geladen wird; leer = Standardlayout aus dem Datenordner.</summary>
+    string StandardLayoutDatei { get; }
+
+    /// <summary>
+    /// Ordner mit GaugePool.xml, zusimeter.xsd, ZusiMeterLayouts und help
+    /// (das NuGet-Paket legt diese Dateien im Ausgabeordner unter "ZusiMeter" ab).
+    /// </summary>
+    string ZusiMeterOrdner { get; }
+
+    /// <summary>Zusatzzeile fuer "Ueber ZusiMeter", z.B. "In ZusiStart 8.8.6 integriert."; null = keine.</summary>
+    string InfoText { get; }
+
+    /// <summary>true: "Layout zu ZUSI-Autostart hinzufuegen" ist moeglich (nur in der eigenstaendigen ZusiMeter-App sinnvoll).</summary>
+    bool AutostartMoeglich { get; }
+
+    /// <summary>Das Control hat im Anzeige-Modus sein Layout geladen und verarbeitet ab jetzt Daten.</summary>
+    void ControlAktiv(ZusiMeterControl control);
+  }
+
+  /// <summary>Anmeldung der Anwendung. Ohne Anmeldung gelten die Vorgaben von <see cref="StandardZusiMeterHost"/>.</summary>
+  public static class ZusiMeterHost
+  {
+    private static IZusiMeterHost _current = new StandardZusiMeterHost();
+
+    public static IZusiMeterHost Current
+    {
+      get => _current;
+      set => _current = value ?? new StandardZusiMeterHost();
+    }
+
+    /// <summary>Datei im ZusiMeter-Ordner der Anwendung.</summary>
+    public static string Datei(params string[] teile)
+    {
+      string[] alle = new string[teile.Length + 1];
+      alle[0] = Current.ZusiMeterOrdner;
+      Array.Copy(teile, 0, alle, 1, teile.Length);
+      return Path.Combine(alle);
+    }
+  }
+
+  /// <summary>Vorgaben fuer eine Anwendung ohne eigene Einstellungen (z.B. die eigenstaendige ZusiMeter-App).</summary>
+  public class StandardZusiMeterHost : IZusiMeterHost
+  {
+    public virtual bool EinstellungenGeladen => true;
+    public virtual bool ZusiMeterEingeschaltet => true;
+    public virtual string StandardLayoutDatei => "";
+    public virtual string ZusiMeterOrdner => Path.Combine(AppContext.BaseDirectory, "ZusiMeter");
+    public virtual string InfoText => null;
+    public virtual bool AutostartMoeglich => true;
+    public virtual void ControlAktiv(ZusiMeterControl control) { }
+  }
+}
