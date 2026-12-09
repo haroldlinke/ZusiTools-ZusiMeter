@@ -61,8 +61,11 @@ namespace ZusiMeter.pages
       {
         this.Left = _windowposition.Left;
         this.Top = _windowposition.Top;
-        this.Width = _windowposition.Width;
-        this.Height = _windowposition.Height;
+        if (_windowposition.Width > 0 && _windowposition.Height > 0) // V8.1.3: Groesse fehlt evtl. in den Einstellungen
+        {
+          this.Width = _windowposition.Width;
+          this.Height = _windowposition.Height;
+        }
         this.Topmost = _windowposition.Topmost;
         TrackingWindow._log.Debug((object)string.Format("window pos applied: {0} --> {1} | {2} --> {3} | {4} --> {5}", (object)_windowposition.Left, (object)this.Left, (object)_windowposition.Top, (object)this.Top, (object)_windowposition.Topmost, (object)this.Topmost));
       }

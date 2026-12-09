@@ -1,3 +1,4 @@
+// ZusiMeterHost.cs - ZusiMeterLib 8.1.0 (2026-12-09) - IZusiMeterHost.EinstellungsDatei (JSON-Einstellungen)
 // ZusiMeterHost.cs - ZusiMeterLib 8.0.0 (2026-12-08) - neu: Schnittstelle zwischen ZusiMeterControl und der Anwendung (ZusiMeter, ZusiStart).
 // Ersetzt die direkten Zugriffe der ZusiStart-Fassung auf ZusiStart.Data.DataManager und ZusiStart.Properties.
 using System;
@@ -50,6 +51,12 @@ namespace ZusiMeter
 
     /// <summary>ZusiMeterLib 8.0.9: Tracking-Fenster der Anwendung oeffnen bzw. nach vorne holen.</summary>
     void TrackingFensterOeffnen() { }
+
+    /// <summary>
+    /// ZusiMeterLib 8.1.0: JSON-Datei mit den Einstellungen von ZusiMeter (Verbindung, Ordner, Optionen, Fenster, ...).
+    /// null = %LOCALAPPDATA%\&lt;Anwendung&gt;\ZusiMeter.json (unabhaengig von Programmversion und Programmordner).
+    /// </summary>
+    string EinstellungsDatei => null;
   }
 
   /// <summary>Anmeldung der Anwendung. Ohne Anmeldung gelten die Vorgaben von <see cref="StandardZusiMeterHost"/>.</summary>
@@ -86,5 +93,6 @@ namespace ZusiMeter
     public virtual void ControlAktiv(ZusiMeterControl control) { }
     public virtual bool TrackingMoeglich => false; // ZusiMeterLib 8.0.9
     public virtual void TrackingFensterOeffnen() { } // ZusiMeterLib 8.0.9
+    public virtual string EinstellungsDatei => null; // ZusiMeterLib 8.1.0
   }
 }

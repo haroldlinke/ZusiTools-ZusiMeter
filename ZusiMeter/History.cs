@@ -115,6 +115,17 @@ namespace ZusiMeter
   // - Menü Info: "Logdatei öffnen" und "Log-Ordner öffnen" (wie in ZusiStart)
   // - Option "Fenstergröße automatisch an Layout anpassen" ist ab Werk eingeschaltet (z.B. für eine neu entpackte ZusiMeter.exe)
 
+  // 8.1.3 - 09.12.2026
+  // Änderungen (ZusiMeterLib 8.1.0):
+  // - Alle Einstellungen stehen jetzt in einer Datei: %LOCALAPPDATA%\ZusiMeter\ZusiMeter.json
+  //   (Verbindung, Layout-Ordner, Optionen, Hintergründe, Lautstärke, Position und Größe von Hauptfenster und Tracking-Fenster,
+  //   eingeklappte Abschnitte, Einstellungen des Streckenplans).
+  //   Bisher lagen sie in den Windows-Benutzereinstellungen, die für jede Programmversion und jeden Programmordner getrennt
+  //   gespeichert werden. Nach einem Update oder mit einer ZusiMeter.exe an einem anderen Ort waren die Einstellungen weg.
+  //   Das ist jetzt behoben.
+  // - Beim ersten Start werden die bisherigen Einstellungen einmal übernommen (Benutzereinstellungen aller früheren Versionen,
+  //   window.ini, abschnitte.txt, routegraph.json). Die alten Dateien bleiben unverändert liegen.
+
 }
 
 

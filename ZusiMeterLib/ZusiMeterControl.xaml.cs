@@ -1222,33 +1222,13 @@ namespace ZusiMeter
       return false;
     }
 
-    // ZusiMeterLib 8.0.9: Die Einstellungen liegen je Programmversion in einem eigenen Ordner (user.config).
-    // Ohne Uebernahme waren nach einem Update alle Optionen weg, z.B. "Fenstergroesse automatisch an Layout anpassen".
-    private static void EinstellungenDerVorversionUebernehmen()
-    {
-      try
-      {
-        if (Settings.Default.EinstellungenUebernommen)
-          return;
-        Settings.Default.Upgrade();
-        Settings.Default.EinstellungenUebernommen = true;
-        Settings.Default.Save();
-        ZusiMeterControl._log.Info("ZusiMeter: Einstellungen der Vorversion uebernommen");
-      }
-      catch (Exception ex)
-      {
-        ZusiMeterControl._log.Error("ZusiMeter: Einstellungen der Vorversion uebernehmen: " + ex.Message);
-      }
-    }
-
     private void ReadOptions()
     {
-      EinstellungenDerVorversionUebernehmen(); // ZusiMeterLib 8.0.9
       this.Host = Settings.Default.HostOrIP;
       this.Port = Settings.Default.Port;
       this.PrivateLayoutFolder = Settings.Default.PrivateLayoutFolder;
 
-      if (string.IsNullOrEmpty(this.PrivateLayoutFolder))
+      if (string.IsNullOrEmpty(this.PrivateLayoutFolder) || !Directory.Exists(this.PrivateLayoutFolder)) // ZusiMeterLib 8.1.0
       {
         this.PrivateLayoutFolder = GetZusiMeterLayoutFileDir();
       }
@@ -1256,7 +1236,8 @@ namespace ZusiMeter
 
 
       this.ExampleLayoutFolder = Settings.Default.ExampleLayoutFolder;
-      if (string.IsNullOrEmpty(this.ExampleLayoutFolder))
+      // ZusiMeterLib 8.1.0: die Einstellungen gelten fuer jeden Programmordner - einen nicht (mehr) vorhandenen Ordner nicht verwenden
+      if (string.IsNullOrEmpty(this.ExampleLayoutFolder) || !Directory.Exists(this.ExampleLayoutFolder))
       {
         this.ExampleLayoutFolder = GetZusiMeterExampleFileDir();
       }
@@ -1357,11 +1338,32 @@ namespace ZusiMeter
     {
       if (!this._initialized)
         return;
-      Settings.Default.ExampleLayoutFolder = ExampleLayoutFolder;
+      // ZusiMeterLib 8.1.0: die Beispiellayouts der Anwendung nicht mit festem Pfad speichern (leer = Vorgabe),
+      // sonst zeigt eine ZusiMeter.exe an anderem Ort auf die Beispiele der alten
+      Settings.Default.ExampleLayoutFolder = IstStandardBeispielOrdner(ExampleLayoutFolder) ? "" : ExampleLayoutFolder;
       Settings.Default.Save();
       _currentexamplelayoutfolder = ExampleLayoutFolder;
     }
 
+
+    // ZusiMeterLib 8.1.0
+    private static bool IstStandardBeispielOrdner(string ordner)
+    {
+      if (string.IsNullOrEmpty(ordner))
+        return true;
+      try
+      {
+        string voll = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ordner));
+        string standard = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ZusiMeterHost.Datei("ZusiMeterLayouts")));
+        string exe = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName) ?? "";
+        string zusiStart = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(exe, "ZusiMeter", "ZusiMeterLayouts")));
+        return string.Equals(voll, standard, StringComparison.OrdinalIgnoreCase) || string.Equals(voll, zusiStart, StringComparison.OrdinalIgnoreCase);
+      }
+      catch
+      {
+        return false;
+      }
+    }
 
     private static void OnTopChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -2269,13 +2271,13 @@ namespace ZusiMeter
     // Konfigurator functions
     private void ZusiMeterControl_DefaultDialBackgroundSettingsChanged(object sender, RoutedEventArgs e)
     {
-      Settings.Default["DefaultDialBackground"] = (object)BackgroundSettings.DefaultDialBackground;
+      Settings.Default.DefaultDialBackground = BackgroundSettings.DefaultDialBackground; // ZusiMeterLib 8.1.0: JSON-Einstellungen
       Settings.Default.Save();
     }
 
     private void ZusiMeterControl_DefaultTextBackgroundSettingsChanged(object sender, RoutedEventArgs e)
     {
-      Settings.Default["DefaultTextBackground"] = (object)BackgroundSettings.DefaultTextBackground;
+      Settings.Default.DefaultTextBackground = BackgroundSettings.DefaultTextBackground; // ZusiMeterLib 8.1.0: JSON-Einstellungen
       Settings.Default.Save();
     }
 
