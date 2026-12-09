@@ -174,7 +174,7 @@ namespace ZusiMeter
       _log.Debug(" ");
       _log.Debug("**************************************************************************");
       _log.Debug("*");
-      _log.Debug("* ZusiStart started - Version:" + AsmInfo.Version.ToString());
+      _log.Debug("* ZusiMeter started - Version:" + AsmInfo.Version.ToString()); // V8.1.2: stand hier "ZusiStart"
       _log.Debug("*");
       _log.Debug("**************************************************************************");
 
