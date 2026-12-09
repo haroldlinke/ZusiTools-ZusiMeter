@@ -60,6 +60,11 @@
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandAbout}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandHelp}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandExtDocu}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
+          <Separator/> <!-- ZusiMeterLib 8.0.9: wie in ZusiStart -->
+          <MenuItem Header="Logdatei öffnen" Click="LogdateiOeffnen_Click"
+                    ToolTip="Öffnet die aktuelle Logdatei im Editor, z.B. um sie bei Problemen weiterzugeben."/>
+          <MenuItem Header="Log-Ordner öffnen" Click="LogOrdnerOeffnen_Click"
+                    ToolTip="Öffnet den Ordner mit den Logdateien im Explorer."/>
         </MenuItem> <!-- 8.8.6-osm.104 -->
       </Menu> <!-- 8.8.6-osm.104 -->
       <!--<Menu VerticalAlignment="Top" Grid.ColumnSpan="2" DockPanel.Dock="Top" Padding="0,3"

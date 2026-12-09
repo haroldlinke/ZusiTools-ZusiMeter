@@ -110,6 +110,8 @@ namespace ZusiMeter
   //   Tracking-Fenster öffnen (T)
   // - Fenster ohne Rand: oben rechts Verschieben (graues Quadrat) und Schließen (rotes X); ausblendbar mit der Option
   //   "Layoutanzeige ohne Rahmen: Verstecke Verschiebe- und Schließenicon"
+  // Neu:
+  // - Menü Info: "Logdatei öffnen" und "Log-Ordner öffnen" (wie in ZusiStart)
 
 }
 
