@@ -102,6 +102,7 @@ namespace ZusiMeter
   //   (Mindestgröße 400x300 der Layoutauswahl) und ließ sich auch von Hand nicht kleiner ziehen. Während der Anzeige gilt
   //   jetzt eine kleinere Mindestgröße; die Statusleiste bricht bei schmalem Fenster in eine zweite Zeile um.
   //   Layoutauswahl und Editor bekommen wieder die vom Anwender eingestellte Fenstergröße.
+  // - Nach Zurück war die Layoutauswahl um die Breite des zuletzt angezeigten Layouts nach rechts verschoben.
 
 }
 

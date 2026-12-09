@@ -677,7 +677,7 @@ namespace ZusiMeter
       this.ClearLayout(); // 8.8.6-osm.104
       this._trackWindow = false; // 8.8.6-osm.104
       this.CheckConfiguration(); // 8.8.6-osm.104
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.4
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.4, 8.0.9
     } // 8.8.6-osm.104
 
     // 8.8.6-osm.104: Layout in einem eigenen Fenster ohne Rand anzeigen (eigene Verbindung zu Zusi);
@@ -825,6 +825,14 @@ namespace ZusiMeter
 
     // ZusiMeterLib 8.0.4: Groesse vor der automatischen Anpassung wiederherstellen (zurueck zur Layoutauswahl,
     // und vor dem Speichern der Fenstergroesse beim Beenden der Anwendung)
+    // ZusiMeterLib 8.0.9: beim Wechsel von der Anzeige zu Layoutauswahl oder Editor. Der Anzeigebereich wird ausgeblendet,
+    // sonst behaelt er links die Breite des zuletzt angezeigten Layouts und schiebt die Layoutauswahl nach rechts.
+    private void AnzeigeVerlassen()
+    {
+      this.anzeigeScroller.Visibility = Visibility.Collapsed;
+      this.FenstergroesseZuruecksetzen();
+    }
+
     public void FenstergroesseZuruecksetzen()
     {
       try
@@ -1853,6 +1861,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Collapsed;
+      this.anzeigeScroller.Visibility = Visibility.Visible; // ZusiMeterLib 8.0.9
 
 
       Visibility = Visibility.Visible;
@@ -2243,7 +2252,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.editorPage.Visibility = Visibility.Collapsed;
       this.startPage.Visibility = Visibility.Visible;
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
     }
 
     private void OnNewGraphicLayout(object sender, ExecutedRoutedEventArgs e)
@@ -2255,7 +2264,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       this.editorPage.Dispatcher.BeginInvoke(new Action(() => this.editorPage.NewLayout(false)), DispatcherPriority.Loaded);
     }
 
@@ -2268,7 +2277,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       this.editorPage.Dispatcher.BeginInvoke(new Action(() => this.editorPage.NewLayout(true)), DispatcherPriority.Loaded);
     }
 
@@ -2281,7 +2290,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       this._curentlayoutfile = (string)this.startPage.lvLayoutFiles.SelectedItem;
       //this.editorPage.Dispatcher.BeginInvoke((Delegate) (s => this.editorPage.LoadLayout(s)), DispatcherPriority.Loaded, (object) (string) this.startPage.lvLayoutFiles.SelectedItem);
       this.editorPage.Dispatcher.BeginInvoke(new Action(() =>
@@ -2313,7 +2322,7 @@ namespace ZusiMeter
       this.ShowMainMenu = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       //this.editorPage.Dispatcher.BeginInvoke((Delegate) (s => this.editorPage.LoadLayout(s)), DispatcherPriority.Loaded, (object) openFileDialog2.FileName);
       this.editorPage.Dispatcher.BeginInvoke(new Action<string>(s =>
       {
