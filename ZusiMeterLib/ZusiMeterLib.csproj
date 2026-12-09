@@ -9,12 +9,12 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Nullable>disable</Nullable>
     <NoWarn>$(NoWarn);CS8632;CA1416</NoWarn>
-    <Version>8.0.6</Version>
+    <Version>8.0.7</Version>
     <Authors>Holger Maaß, Harold Linke</Authors>
     <Copyright>Copyright © 2017-2026 Holger Maaß, Harold Linke</Copyright>
     <Description>ZusiMeter als WPF-Control: Layoutauswahl, Layoutanzeige und Layouteditor fuer Zusi 3. Wird von ZusiMeter und ZusiStart verwendet.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReleaseNotes>8.0.6: Abschnitt im Editor auswaehlbar, Eigenschaften bearbeitbar; 8.0.5: Klappbare Abschnitte (Layout-Element Abschnitt): Kopfzeile mit Pfeil klappt die Zeilen darunter ein oder aus, Zustand wird pro Layout gemerkt; im Editor unter "Abschnitte" mit Markierung; 8.0.4: Bildlaufleisten in der Layoutanzeige; Option "Beim Anzeigen Fenstergroesse automatisch an Layout anpassen" (IZusiMeterHost.FensterAnpassbar); 8.0.3: App-Modus verbindet sich schon in der Layoutauswahl mit Zusi; Kontextmenue am Verbindungspunkt wieder aktiv; 8.0.2: Verbindungsanzeige in der Statusleiste zeigt den Zusi-Verbindungsstatus wieder; Autodetect (Zusi im Netz suchen) wieder aktiv; 8.0.1: oeffentlicher Konstruktor ZusiMeterAppControl(startLayout), AktuelleLayoutDatei und ZusiMenueEintraegeSetzen() fuer die eigenstaendige ZusiMeter-App; 8.0.0: erste Version, aus der ZusiStart-Fassung (ZusiMeterControl mit App-Modus) erstellt; Anbindung an die Anwendung ueber IZusiMeterHost</PackageReleaseNotes>
+    <PackageReleaseNotes>8.0.7: Abschnitte auch in der Layout-Vorschau; 8.0.6: Abschnitt im Editor auswaehlbar, Eigenschaften bearbeitbar; 8.0.5: Klappbare Abschnitte (Layout-Element Abschnitt): Kopfzeile mit Pfeil klappt die Zeilen darunter ein oder aus, Zustand wird pro Layout gemerkt; im Editor unter "Abschnitte" mit Markierung; 8.0.4: Bildlaufleisten in der Layoutanzeige; Option "Beim Anzeigen Fenstergroesse automatisch an Layout anpassen" (IZusiMeterHost.FensterAnpassbar); 8.0.3: App-Modus verbindet sich schon in der Layoutauswahl mit Zusi; Kontextmenue am Verbindungspunkt wieder aktiv; 8.0.2: Verbindungsanzeige in der Statusleiste zeigt den Zusi-Verbindungsstatus wieder; Autodetect (Zusi im Netz suchen) wieder aktiv; 8.0.1: oeffentlicher Konstruktor ZusiMeterAppControl(startLayout), AktuelleLayoutDatei und ZusiMenueEintraegeSetzen() fuer die eigenstaendige ZusiMeter-App; 8.0.0: erste Version, aus der ZusiStart-Fassung (ZusiMeterControl mit App-Modus) erstellt; Anbindung an die Anwendung ueber IZusiMeterHost</PackageReleaseNotes>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
   </PropertyGroup>
 
