@@ -1,4 +1,4 @@
-﻿using AvalonDock.Layout.Serialization;
+﻿//using AvalonDock.Layout.Serialization; // V8.1.0
 using log4net;
 using System;
 using System.Collections.Generic;
@@ -54,7 +54,7 @@ namespace ZusiMeter.pages
       //  this.WindowState = Properties.Settings.Default.TrackingWindowState;
 
       //}
-      LoadDockLayout();
+      //LoadDockLayout(); // V8.1.0: kein AvalonDock mehr
       _windowposition.Initialize();
 
       if (_windowposition.IsValid)
@@ -70,41 +70,42 @@ namespace ZusiMeter.pages
         TrackingWindow._log.Debug((object)"no window pos applied");
     }
 
-    private void SaveDockLayout()
-    {
-      var serializer = new XmlLayoutSerializer(DockManager);
-      serializer.Serialize(FileHelper.GetTempFilePath("ZusiMeter\\trackingwindow.layout"));
-    }
+    // V8.1.0: Anordnung von AvalonDock wird nicht mehr gespeichert (Streckenplan liegt direkt im Fenster)
+    //private void SaveDockLayout()
+    //{
+    //  var serializer = new XmlLayoutSerializer(DockManager);
+    //  serializer.Serialize(FileHelper.GetTempFilePath("ZusiMeter\\trackingwindow.layout"));
+    //}
 
 
-    private void LoadDockLayout()
-    {
-      var file = FileHelper.GetTempFilePath("ZusiMeter\\trackingwindow.layout");
+    //private void LoadDockLayout()
+    //{
+    //  var file = FileHelper.GetTempFilePath("ZusiMeter\\trackingwindow.layout");
 
-      if (File.Exists(file))
-      {
-        var serializer = new XmlLayoutSerializer(DockManager);
-        // V8.1.0: die OSM-Karte gibt es nicht mehr - in alten gespeicherten Anordnungen ueberspringen
-        serializer.LayoutSerializationCallback += (s, args) =>
-        {
-          if (args.Model?.ContentId == "OSMMap")
-            args.Cancel = true;
-        };
-        try
-        {
-          serializer.Deserialize(file);
-        }
-        catch (Exception ex)
-        {
-          _log.Warn("Anordnung des Tracking-Fensters konnte nicht geladen werden: " + ex.Message);
-        }
-      }
-    }
+    //  if (File.Exists(file))
+    //  {
+    //    var serializer = new XmlLayoutSerializer(DockManager);
+    //    // V8.1.0: die OSM-Karte gibt es nicht mehr - in alten gespeicherten Anordnungen ueberspringen
+    //    serializer.LayoutSerializationCallback += (s, args) =>
+    //    {
+    //      if (args.Model?.ContentId == "OSMMap")
+    //        args.Cancel = true;
+    //    };
+    //    try
+    //    {
+    //      serializer.Deserialize(file);
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //      _log.Warn("Anordnung des Tracking-Fensters konnte nicht geladen werden: " + ex.Message);
+    //    }
+    //  }
+    //}
 
 
     protected override void OnClosing(CancelEventArgs e)
     {
-      SaveDockLayout();
+      //SaveDockLayout(); // V8.1.0: kein AvalonDock mehr
       //SaveWindowPosition();
       base.OnClosing(e);
     }

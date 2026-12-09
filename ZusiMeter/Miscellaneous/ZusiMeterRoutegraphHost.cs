@@ -26,7 +26,8 @@ namespace ZusiMeter.Miscellaneous
 
     public override Window HauptFenster => (Window)TrackingDaten.Instance.trackingWindow ?? Application.Current?.MainWindow;
 
-    public override AvalonDock.DockingManager DockManager => TrackingDaten.Instance.trackingWindow?.DockManager;
+    // DockManager: keiner - der Streckenplan liegt direkt im Tracking-Fenster (V8.1.0)
+    // BetriebsstellenMenue: aus (Standard) - Zugliste, Gleisbelegung usw. gibt es nur in ZusiStart
 
     public override string Uebersetze(string text) => LocalizationManager.Translate(text);
   }
