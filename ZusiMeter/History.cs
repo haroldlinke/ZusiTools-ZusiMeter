@@ -90,6 +90,12 @@ namespace ZusiMeter
   //   dann nicht wieder einblenden); Vollbild maximiert das Fenster randlos; kein Betriebsstellen-Kontextmenue (nur ZusiStart)
   // - Tracking funktioniert auch, wenn das Tracking-Fenster erst waehrend einer laufenden Zugfahrt geoeffnet wird
 
+  // 8.1.1 - 09.12.2026
+  // Neu:
+  // - Klappbare Abschnitte im Layout (ZusiMeterLib 8.0.5-8.0.7): Kopfzeile mit Pfeil klappt die Zeilen darunter ein oder aus,
+  //   Zustand wird pro Layout gemerkt; im Editor unter "Abschnitte (ein-/ausklappbar)"; auch in der Layout-Vorschau
+  // - Versionsnummer in der Titelzeile und im Fenster "Über ZusiMeter" (dort zusaetzlich die Version von ZusiMeterLib)
+
 }
 
 

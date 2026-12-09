@@ -69,8 +69,7 @@
           </UIElement.Effect>
         </TextBlock>
         <TextBlock HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="16" FontWeight="Bold" Grid.Row="1">
-          <Run Text="Version"/>
-          <Run Text="{Binding ConverterParameter=%V, Converter={StaticResource VersionStringConverter}, Source={x:Static r:AsmInfo.Version}, Mode=OneWay}"/>
+          <Run x:Name="versionText" Text="Version"/> <!-- ZusiMeterLib 8.0.8: Text kommt aus AboutDlg.VersionsText() -->
         </TextBlock>
         <TextBlock HorizontalAlignment="Left" Text="Inspiriert vom ZusiMeter von Dennis Bork" FontSize="16"
                    FontWeight="Bold" VerticalAlignment="Top" Grid.Row="2"/>
