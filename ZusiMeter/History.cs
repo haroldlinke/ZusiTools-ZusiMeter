@@ -86,6 +86,8 @@ namespace ZusiMeter
   // - Streckenplan: derselbe Routegraph wie in ZusiStart (Bibliothek Routegraph2Lib) mit allen Funktionen von dort,
   //   z.B. OpenStreetMap als Hintergrund, Zusi-Netz, Visualisierungen, Zug folgen; Einstellungen in Temp\ZusiMeter\routegraph.json
   // - Die eigene OSM-Karte im Tracking-Fenster entfaellt (OSM ist als Hintergrund im Streckenplan verfuegbar)
+  // - Tracking-Fenster ohne AvalonDock: der Streckenplan liegt direkt im Fenster (der innere Reiter liess sich schliessen und
+  //   dann nicht wieder einblenden); Vollbild maximiert das Fenster randlos; kein Betriebsstellen-Kontextmenue (nur ZusiStart)
 
 }
 

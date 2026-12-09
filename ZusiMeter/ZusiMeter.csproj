@@ -31,8 +31,8 @@
     </Content>
   </ItemGroup>
    <ItemGroup>
-    <PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />
-    <PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />
+    <!--<PackageReference Include="Dirkster.AvalonDock" Version="4.72.1" />--> <!-- V8.1.0: Tracking-Fenster ohne AvalonDock -->
+    <!--<PackageReference Include="Dirkster.AvalonDock.Themes.VS2013" Version="4.72.1" />--> <!-- V8.1.0: Tracking-Fenster ohne AvalonDock -->
     <PackageReference Include="DotNetProjects.Extended.Wpf.Toolkit" Version="5.0.129" />
     <!-- V8.1.0: GMap kommt ueber Routegraph2Lib (OSM-Hintergrund im Streckenplan); eigene OSM-Karte entfaellt -->
     <PackageReference Include="OggPlayer.WPF" Version="8.0.1" />
@@ -42,7 +42,7 @@
     <PackageReference Include="System.IO" Version="4.3.0" />
     <PackageReference Include="ZusiKlassenLib" Version="8.1.0" />
     <!-- V8.1.0: Streckenplan aus ZusiStart (Routegraph2Lib), bringt ZusiBfpl.dll fuer die Dateidialoge mit -->
-    <PackageReference Include="Routegraph2Lib" Version="8.0.1" />
+    <PackageReference Include="Routegraph2Lib" Version="8.0.3" />
     <PackageReference Include="ZusiFahrpultLib" Version="8.0.5" />
     <PackageReference Include="ZusiMeterGaugesLib" Version="8.0.3" />
     <PackageReference Include="Zusisuplib" Version="8.0.1" />
