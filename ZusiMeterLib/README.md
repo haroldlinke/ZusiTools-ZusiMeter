@@ -33,6 +33,19 @@ Ohne eigene Implementierung gilt `StandardZusiMeterHost`. Davon kann man ableite
 
 Die Baugruppe Tracking aus ZusiMeterGaugesLib wird getrennt davon über `ZusiMeterGaugesLib.Interfaces.TrackingHost.Current` angebunden.
 
+## Klappbare Abschnitte (ab 8.0.5)
+
+Ein Abschnitt ist eine Kopfzeile im Layout, die die Rasterzeilen direkt darunter ein- und ausklappt:
+
+```xml
+<Abschnitt col="0" row="4" sizeX="4" sizeY="1" Titel="Zugkraft … Vmax" Zeilen="8" Eingeklappt="false"/>
+```
+
+- Anzeige-Modus: Klick auf die Kopfzeile klappt ein oder aus. Eingeklappte Zeilen bekommen die Höhe 0, die Anzeigen darin werden versteckt, alles darunter rückt nach oben. Mit „Fenster an Layout anpassen“ schrumpft das Fenster mit.
+- `Eingeklappt` ist nur der Anfangszustand. Danach gilt der zuletzt gewählte Zustand pro Layoutdatei und Abschnitt aus `%LOCALAPPDATA%\zusimeter\abschnitte.txt`.
+- Editor: Werkzeugleiste „Abschnitte (ein-/ausklappbar)“ in mehreren Breiten. Die Zeilen eines Abschnitts sind blau markiert, Anzeigen, die nur teilweise im Abschnitt liegen, rot.
+- Abschnitte kennt nur ZusiMeterLib (`AbschnittControl`, `AbschnittTemplate`, `LayoutTemplateFactory`). ZusiMeterGaugesLib bleibt unverändert. Ältere ZusiMeter-Versionen können Layouts mit Abschnitten nicht laden, weil ihr `zusimeter.xsd` das Element nicht kennt.
+
 ## Paket bauen
 
 ```

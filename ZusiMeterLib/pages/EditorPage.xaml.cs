@@ -174,6 +174,29 @@ namespace ZusiMeter.Pages
             ((Collection<PropertyDefinition>) propertyDefinitions1).Add(propertyDefinition3);
             controlLamp.Color = color;
             break;
+          case AbschnittControl abschnitt: // ZusiMeterLib 8.0.5: klappbarer Abschnitt
+            this.pgGauge.SelectedObject = (object) abschnitt;
+            string[,] abschnittEigenschaften = new string[5, 2]
+            {
+              { "Titel", "Titel" },
+              { "Zeilen", "Zeilen darunter" },
+              { "Eingeklappt", "Anfangs eingeklappt" },
+              { "Background", "Hintergrundfarbe" },
+              { "Foreground", "Schriftfarbe" }
+            };
+            for (int i = 0; i < abschnittEigenschaften.GetLength(0); ++i)
+            {
+              PropertyDefinition abschnittDefinition = new PropertyDefinition();
+              abschnittDefinition.Category = i < 3 ? "Abschnitt" : "Farben";
+              abschnittDefinition.DisplayName = abschnittEigenschaften[i, 1];
+              abschnittDefinition.DisplayOrder = new int?(i);
+              ((PropertyDefinitionBase) abschnittDefinition).TargetProperties = (IList) new string[1]
+              {
+                abschnittEigenschaften[i, 0]
+              };
+              ((Collection<PropertyDefinition>) this.pgGauge.PropertyDefinitions).Add(abschnittDefinition);
+            }
+            break;
           case RailRunner _:
           case ComponentControl _:
           //case MultiColorControlLamp _:

@@ -12,6 +12,7 @@ using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
+using ZusiMeter.Controls; // ZusiMeterLib 8.0.5
 using ZusiMeterGaugesLib.Common;
 using ZusiMeterGaugesLib.GaugeTemplates;
 using ZusiMeterGaugesLib.Interfaces;
@@ -89,6 +90,7 @@ namespace ZusiMeter.Data
         this.ReadTextControlLamps(ns, xctrlLamps, attrValue);
         XElement xcomponents = root.Element(ns + "TextComponents");
         this.ReadTextComponents(ns, xcomponents, attrValue);
+        this.ReadAbschnitte(ns, new int[] { 2, 3, 4, 5, 6, 8 });
       }
       else
       {
@@ -106,7 +108,19 @@ namespace ZusiMeter.Data
         this.ReadComponents(ns, xcomponents1, attrValue);
         XElement xcomponents2 = root.Element(ns + "Operators");
         this.ReadOperators(ns, xcomponents2, attrValue);
+        this.ReadAbschnitte(ns, new int[] { 2, 4, 6, 8, 10, 12 });
       }
+    }
+
+    // ZusiMeterLib 8.0.5: Kopfzeilen fuer klappbare Abschnitte in verschiedenen Breiten
+    private void ReadAbschnitte(XNamespace ns, int[] breiten)
+    {
+      ToolBoxViewModel tvm = new ToolBoxViewModel("Abschnitte (ein-/ausklappbar)");
+      tvm.Anything = true;
+      this._captions.Add(tvm);
+      foreach (int spalten in breiten)
+        tvm.Children.Add(new ToolBoxViewModel((IGaugeTemplate) AbschnittTemplate.FuerWerkzeugleiste(ns, spalten)));
+      this._children.Add(tvm);
     }
 
     private void ReadAnalogGauges(XNamespace ns, XElement xgauges, float version)

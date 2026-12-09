@@ -511,6 +511,7 @@ namespace ZusiMeter
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandExtDocu, new ExecutedRoutedEventHandler(this.OnExtDocu)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandOptions, new ExecutedRoutedEventHandler(this.OnOptions)));
         this.AddHandler(GaugeEventsManager.RegisterGaugeEvent, (Delegate)new RoutedEventHandler(this.ZusiMeterControl_RegisterGauge));
+        this.AddHandler(global::ZusiMeter.Controls.AbschnittControl.UmgeschaltetEvent, (Delegate)new RoutedEventHandler(this.Abschnitt_Umgeschaltet)); // ZusiMeterLib 8.0.5
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandPause, new ExecutedRoutedEventHandler(this.OnPause)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandTimejump, new ExecutedRoutedEventHandler(this.OnTimejump)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandTimelapse, new ExecutedRoutedEventHandler(this.OnTimelapse)));
@@ -1836,6 +1837,7 @@ namespace ZusiMeter
           //} // 8.8.6-osm.103
           this.AnzeigenIdsSammeln(); // 8.8.6-osm.103
           this.ConnectFahrpult();
+          this.AbschnitteAnwenden(); // ZusiMeterLib 8.0.5
           this.FensterAnLayoutAnpassen(); // ZusiMeterLib 8.0.4
           //if (WindowPosition.IsValid)
           //{
@@ -1872,7 +1874,7 @@ namespace ZusiMeter
         foreach (XElement element in e.Layout.Elements())
         {
           if (!(element.Name.LocalName == "Background"))
-            this.InsertGauge(GaugeTemplateFactory.CreateTemplate(e.Namespace, element, version));
+            this.InsertGauge(global::ZusiMeter.Controls.LayoutTemplateFactory.CreateTemplate(e.Namespace, element, version)); // ZusiMeterLib 8.0.5: auch Abschnitte
         }
       });
       zmlFile.Parse();
@@ -1941,6 +1943,80 @@ namespace ZusiMeter
       Grid.SetRow((UIElement)gauge, row);
       Grid.SetRowSpan((UIElement)gauge, sizeY);
       this.layoutGrid.Children.Add((UIElement)gauge);
+      if (gauge is global::ZusiMeter.Controls.AbschnittControl abschnitt) // ZusiMeterLib 8.0.5: gemerkten Zustand wiederherstellen
+      {
+        bool? gemerkt = AbschnittZustaende.Lesen(AbschnittZustaende.Schluessel(this._curentlayoutfile, row, abschnitt.Titel));
+        this._abschnitteLaden = true;
+        try
+        {
+          if (gemerkt.HasValue)
+            abschnitt.Eingeklappt = gemerkt.Value;
+          abschnitt.Klappbar = true;
+        }
+        finally
+        {
+          this._abschnitteLaden = false;
+        }
+      }
+    }
+
+    // ZusiMeterLib 8.0.5: klappbare Abschnitte ------------------------------------------------
+    private bool _abschnitteLaden;
+
+    // Markiert Anzeigen, die nur wegen eines eingeklappten Abschnitts unsichtbar sind
+    private static readonly DependencyProperty VonAbschnittVerstecktProperty = DependencyProperty.RegisterAttached(
+      "VonAbschnittVersteckt", typeof(bool), typeof(ZusiMeterControl), new PropertyMetadata(false));
+
+    private void Abschnitt_Umgeschaltet(object sender, RoutedEventArgs e)
+    {
+      e.Handled = true;
+      if (this._abschnitteLaden || !(e.OriginalSource is global::ZusiMeter.Controls.AbschnittControl abschnitt) || !abschnitt.Klappbar)
+        return;
+      AbschnittZustaende.Schreiben(AbschnittZustaende.Schluessel(this._curentlayoutfile, Grid.GetRow(abschnitt), abschnitt.Titel), abschnitt.Eingeklappt);
+      this.AbschnitteAnwenden();
+      this.FensterAnLayoutAnpassen();
+    }
+
+    /// <summary>
+    /// Setzt die Rasterzeilen eingeklappter Abschnitte auf Hoehe 0 und versteckt die Anzeigen,
+    /// die in diesen Zeilen beginnen. Alles darunter rueckt nach oben.
+    /// </summary>
+    private void AbschnitteAnwenden()
+    {
+      try
+      {
+        HashSet<int> verstecktZeilen = new HashSet<int>();
+        // Reihenfolge von oben nach unten, damit ein Abschnitt in einem eingeklappten Abschnitt mit verschwindet
+        foreach (global::ZusiMeter.Controls.AbschnittControl abschnitt in this.layoutGrid.Children.OfType<global::ZusiMeter.Controls.AbschnittControl>().OrderBy(a => Grid.GetRow(a)))
+        {
+          int kopf = Grid.GetRow(abschnitt);
+          if (!abschnitt.Eingeklappt || verstecktZeilen.Contains(kopf))
+            continue;
+          for (int r = kopf + 1; r <= kopf + abschnitt.Zeilen; ++r)
+            verstecktZeilen.Add(r);
+        }
+        for (int r = 0; r < this.layoutGrid.RowDefinitions.Count; ++r)
+          this.layoutGrid.RowDefinitions[r].Height = new GridLength(verstecktZeilen.Contains(r) ? 0.0 : this._rowHeight);
+        foreach (UIElement element in this.layoutGrid.Children)
+        {
+          bool verstecken = verstecktZeilen.Contains(Grid.GetRow(element));
+          bool vonUnsVersteckt = (bool)element.GetValue(VonAbschnittVerstecktProperty);
+          if (verstecken && !vonUnsVersteckt && element.Visibility == Visibility.Visible)
+          {
+            element.Visibility = Visibility.Hidden;
+            element.SetValue(VonAbschnittVerstecktProperty, true);
+          }
+          else if (!verstecken && vonUnsVersteckt)
+          {
+            element.Visibility = Visibility.Visible;
+            element.ClearValue(VonAbschnittVerstecktProperty);
+          }
+        }
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Abschnitte ein-/ausklappen: " + ex.Message);
+      }
     }
 
     private void PrepareGrid(int col, int row, int sizeX, int sizeY)
