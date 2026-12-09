@@ -52,10 +52,10 @@
       </Setter.Value>
     </Setter>
     <Style.Triggers>
-      <DataTrigger Binding="{Binding Topmost, ElementName=mainWindow}" Value="False">
+      <DataTrigger Binding="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="False">
         <Setter Property="Control.Foreground" Value="Gray"/>
       </DataTrigger>
-      <DataTrigger Binding="{Binding Topmost, ElementName=mainWindow}" Value="True">
+      <DataTrigger Binding="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
         <Setter Property="Control.Foreground" Value="Red"/>
       </DataTrigger>
     </Style.Triggers>
@@ -196,10 +196,10 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Topmost, ElementName=mainWindow}" Value="False">
+            <DataTrigger Binding="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="False">
                 <Setter Property="Control.Foreground" Value="Gray"/>
             </DataTrigger>
-            <DataTrigger Binding="{Binding Topmost, ElementName=mainWindow}" Value="True">
+            <DataTrigger Binding="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
                 <Setter Property="Control.Foreground" Value="Red"/>
             </DataTrigger>
         </Style.Triggers>
@@ -215,10 +215,10 @@
       </Setter.Value>
     </Setter>
     <Style.Triggers>
-      <DataTrigger Binding="{Binding Topmost, ElementName=mainWindow}" Value="False">
+      <DataTrigger Binding="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="False">
         <Setter Property="Control.Foreground" Value="Gray"/>
       </DataTrigger>
-      <DataTrigger Binding="{Binding Topmost, ElementName=mainWindow}" Value="True">
+      <DataTrigger Binding="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
         <Setter Property="Control.Foreground" Value="Red"/>
       </DataTrigger>
     </Style.Triggers>

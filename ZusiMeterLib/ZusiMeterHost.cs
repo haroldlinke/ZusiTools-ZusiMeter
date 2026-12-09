@@ -44,6 +44,12 @@ namespace ZusiMeter
 
     /// <summary>Das Control hat im Anzeige-Modus sein Layout geladen und verarbeitet ab jetzt Daten.</summary>
     void ControlAktiv(ZusiMeterControl control);
+
+    /// <summary>ZusiMeterLib 8.0.9: true, wenn die Anwendung ein Tracking-Fenster hat (Symbol "T" in der Statusleiste).</summary>
+    bool TrackingMoeglich => false;
+
+    /// <summary>ZusiMeterLib 8.0.9: Tracking-Fenster der Anwendung oeffnen bzw. nach vorne holen.</summary>
+    void TrackingFensterOeffnen() { }
   }
 
   /// <summary>Anmeldung der Anwendung. Ohne Anmeldung gelten die Vorgaben von <see cref="StandardZusiMeterHost"/>.</summary>
@@ -78,5 +84,7 @@ namespace ZusiMeter
     public virtual bool AutostartMoeglich => true;
     public virtual bool FensterAnpassbar => true; // ZusiMeterLib 8.0.4
     public virtual void ControlAktiv(ZusiMeterControl control) { }
+    public virtual bool TrackingMoeglich => false; // ZusiMeterLib 8.0.9
+    public virtual void TrackingFensterOeffnen() { } // ZusiMeterLib 8.0.9
   }
 }

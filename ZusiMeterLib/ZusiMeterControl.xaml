@@ -115,18 +115,26 @@
                  Visibility="{Binding ShowStatusBar, ElementName=ZusiMeter.ZusiMeterControl,Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}">-->
         <!--<StatusBar MouseRightButtonDown="StatusBar_MouseRightButtonDown" DockPanel.Dock="Bottom" Visibility="Visible">--> <!-- 8.8.6-osm.104 -->
         <StatusBar x:Name="statusBar" MouseRightButtonDown="StatusBar_MouseRightButtonDown" DockPanel.Dock="Bottom" Visibility="Visible"> <!-- 8.8.6-osm.104 -->
-          <StatusBarItem>
+        <!-- ZusiMeterLib 8.0.9: Statusleiste bestimmt nicht mehr die Mindestbreite des Fensters, bricht bei schmalem Fenster um -->
+        <StatusBar.ItemsPanel>
+          <ItemsPanelTemplate>
+            <ctl:StatusLeistePanel/>
+          </ItemsPanelTemplate>
+        </StatusBar.ItemsPanel>
+          <StatusBarItem Padding="2,1,0,1"> <!-- ZusiMeterLib 8.0.9: enge Abstaende, damit alle Symbole bei schmalen Layouts in eine Zeile passen -->
           <StackPanel Orientation="Horizontal"
                       Visibility="Visible">
-            <!--<ToggleButton Width="12" Height="12" BorderThickness="0" ToolTip="Fenster immer sichtbar"
+            <!-- ZusiMeterLib 8.0.9: Fenster immer im Vordergrund (wie in frueheren ZusiMeter-Versionen) -->
+            <ToggleButton Width="12" Height="12" Margin="2,0,0,0" BorderThickness="0" ToolTip="Fenster immer sichtbar"
                           Style="{DynamicResource TopmostToggleButtonStyle}"
-                          IsChecked="{Binding Topmost, ElementName=ZusiMeterControl, Mode=TwoWay}"/>-->
-            <Button Width="12" Height="12" Margin="12,0,0,0" BorderThickness="0" ToolTip="Zeitraffer"
+                          IsChecked="{Binding Topmost, RelativeSource={RelativeSource AncestorType={x:Type Window}}, Mode=TwoWay}"
+                          Visibility="{Binding MenueSichtbar, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"/>
+            <Button Width="12" Height="12" Margin="6,0,0,0" BorderThickness="0" ToolTip="Zeitraffer"
                     Style="{DynamicResource TimelapseButtonStyle}"
                     Command="{x:Static local:ZusiMeterControl.CommandTimelapse}"/>
-            <Button Width="12" Height="12" Margin="6,0,0,0" BorderThickness="0" ToolTip="Pause"
+            <Button Width="12" Height="12" Margin="4,0,0,0" BorderThickness="0" ToolTip="Pause"
                     Style="{DynamicResource PauseButtonStyle}" Command="{x:Static local:ZusiMeterControl.CommandPause}"/>
-            <Button Width="12" Height="12" Margin="6,0,0,0" BorderThickness="0" ToolTip="Zeitsprung"
+            <Button Width="12" Height="12" Margin="4,0,0,0" BorderThickness="0" ToolTip="Zeitsprung"
                     Style="{DynamicResource TimejumpButtonStyle}" Command="{x:Static local:ZusiMeterControl.CommandTimejump}"/>
             <!--<Button Width="12" Height="12" Margin="12,0,0,0" BorderThickness="0" ToolTip="Zurück zur Layout-Auswahl"
                     Style="{DynamicResource BackButtonStyle}" Command="{x:Static local:ZusiMeterControl.CommandBack}"/>-->
@@ -137,20 +145,28 @@
           </StackPanel>
         </StatusBarItem>
         <!-- 8.8.6-osm.104: App-Modus - zurueck zur Layoutauswahl und Anzeige ohne Rand -->
-        <StatusBarItem Visibility="{Binding MenueSichtbar, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"> <!-- 8.8.6-osm.104 -->
+        <StatusBarItem Padding="0,1" Visibility="{Binding MenueSichtbar, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"> <!-- 8.8.6-osm.104 -->
           <StackPanel Orientation="Horizontal"> <!-- 8.8.6-osm.104 -->
-            <Button Content="Zurück" Padding="6,0" Margin="6,0,0,0" ToolTip="Zurück zur Layoutauswahl" Command="{x:Static local:ZusiMeterControl.CommandBack}"/> <!-- 8.8.6-osm.104 -->
-            <Button Content="Ohne Rand" Padding="6,0" Margin="6,0,0,0" ToolTip="Angezeigtes Layout in einem eigenen Fenster ohne Rand öffnen (Esc schließt es)" Command="{x:Static local:ZusiMeterControl.CommandFullScreen}"/> <!-- 8.8.6-osm.104 -->
+            <!--<Button Content="Zurück" Padding="6,0" Margin="6,0,0,0" ToolTip="Zurück zur Layoutauswahl" Command="{x:Static local:ZusiMeterControl.CommandBack}"/>--> <!-- 8.8.6-osm.104 -->
+            <!--<Button Content="Ohne Rand" Padding="6,0" Margin="6,0,0,0" ToolTip="Angezeigtes Layout in einem eigenen Fenster ohne Rand öffnen (Esc schließt es)" Command="{x:Static local:ZusiMeterControl.CommandFullScreen}"/>--> <!-- 8.8.6-osm.104 -->
+            <!-- ZusiMeterLib 8.0.9: wieder Symbole wie in frueheren ZusiMeter-Versionen statt Textknoepfen -->
+            <Button Width="12" Height="12" Margin="6,0,0,0" BorderThickness="0" ToolTip="Zurück zur Layout-Auswahl"
+                    Style="{DynamicResource BackButtonStyle}" Command="{x:Static local:ZusiMeterControl.CommandBack}"/>
+            <Button Width="12" Height="12" Margin="4,0,0,0" BorderThickness="0" ToolTip="Ohne Rand anzeigen (Esc schließt das Fenster)"
+                    Style="{DynamicResource FullScreenButtonStyle}" Command="{x:Static local:ZusiMeterControl.CommandFullScreen}"/>
+            <Button Width="12" Height="12" Margin="4,0,0,0" BorderThickness="0" ToolTip="Tracking-Fenster öffnen"
+                    Style="{DynamicResource TrackingButtonStyle}" Command="{x:Static local:ZusiMeterControl.CommandTracking}"
+                    Visibility="{Binding TrackingSichtbar, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"/>
           </StackPanel> <!-- 8.8.6-osm.104 -->
         </StatusBarItem> <!-- 8.8.6-osm.104 -->
-        <StatusBarItem HorizontalAlignment="Right">
+        <StatusBarItem HorizontalAlignment="Right" Padding="0,1,2,1">
           <StackPanel Orientation="Horizontal">
             <!--<TextBlock Text="Die Zusi-Verbindung ist nicht konfiguriert!" Foreground="#FFDA0000"
                        Visibility="{Binding MissingConfiguration, Converter={StaticResource BoolToVisibilityConverter}, ElementName=ZusiMeterControl}"/>-->
-            <TextBlock Text=" " Margin="0,0,6,0" VerticalAlignment="Center"/>
+            <!--<TextBlock Text=" " Margin="0,0,6,0" VerticalAlignment="Center"/>--> <!-- ZusiMeterLib 8.0.9: Abstand ueber den Rand des Punkts -->
 
             <!-- ZusiMeterLib 8.0.2: Verbindungsanzeige wieder an ZusiConnectionState gebunden (war in der ZusiStart-Fassung leer) -->
-            <Ellipse Width="12" Height="12" Stroke="Black" Margin="0,0,3,0" x:Name="IPStatus"
+            <Ellipse Width="12" Height="12" Stroke="Black" Margin="6,0,2,0" x:Name="IPStatus"
                      Fill="{Binding ZusiConnectionState, Converter={StaticResource Int2BrushConverter}, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay}"
                      ToolTip="{Binding ZusiConnectionString, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay, TargetNullValue='Keine Verbindung zu Zusi'}">
               <Ellipse.ContextMenu>
@@ -186,6 +202,14 @@
             </FrameworkElement.LayoutTransform>
 
           </Grid>
+          <!-- ZusiMeterLib 8.0.9: im Fenster ohne Rand oben rechts Verschieben und Schliessen (wie in frueheren ZusiMeter-Versionen);
+               ausblendbar mit der Option "Layoutanzeige ohne Rahmen: Verstecke Verschiebe- und Schließenicon" -->
+          <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,0,2"
+                      Visibility="{Binding RandlosSymboleSichtbar, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}">
+            <Rectangle MouseDown="Rectangle_MouseDown" Width="12" Height="12" Margin="6,0,0,0" ToolTip="Verschieben" Fill="DimGray" Cursor="SizeAll"/>
+            <Button Width="12" Height="12" Margin="6,0,0,0" BorderThickness="0" ToolTip="Schließen (Esc)"
+                    Style="{DynamicResource QuitButtonStyle}" Click="RandlosSchliessen_Click"/>
+          </StackPanel>
           <!--<StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right" VerticalAlignment="Top"
                       Visibility="{Binding ShowNoMoveCloseIcons, ElementName=ZusiMeterControl, Converter={StaticResource ReverseBoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}">
             <Rectangle MouseDown="Rectangle_MouseDown"  Width="12" Height="12" Margin="6,0,0,0" ToolTip="Verschieben"

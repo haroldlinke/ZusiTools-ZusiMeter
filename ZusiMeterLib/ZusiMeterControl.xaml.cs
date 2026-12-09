@@ -108,6 +108,8 @@ namespace ZusiMeter
     private readonly bool _ohneRand; // Steuerelement liegt in einem Fenster ohne Rand // 8.8.6-osm.104
     private Window _ohneRandFenster; // 8.8.6-osm.104
     public bool MenueSichtbar => this.AppModus && !this._ohneRand; // 8.8.6-osm.104
+    public bool TrackingSichtbar => this.MenueSichtbar && ZusiMeterHost.Current.TrackingMoeglich; // ZusiMeterLib 8.0.9: Symbol "T" in der Statusleiste
+    public bool RandlosSymboleSichtbar => this._ohneRand && !IsOptionSet("ShowNoMoveCloseIcons"); // ZusiMeterLib 8.0.9: Verschieben/Schliessen oben im Fenster ohne Rand
     private string? _curentlayoutfile = null;
     private static string? _selectedOptions = null;
     private static string? _currentlayoutfolder = null;
@@ -171,6 +173,7 @@ namespace ZusiMeter
     public static readonly RoutedUICommand CommandMinimizeApp = new RoutedUICommand("", nameof(CommandMinimizeApp), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandSendToAutoStart = new RoutedUICommand("Layout zu ZUSI-Autostart hinzufügen", nameof(CommandSendToAutoStart), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandFullScreen = new RoutedUICommand("Anzeige Ohne Rand", nameof(CommandFullScreen), typeof(ZusiMeterControl));
+    public static readonly RoutedUICommand CommandTracking = new RoutedUICommand("Tracking-Fenster öffnen", nameof(CommandTracking), typeof(ZusiMeterControl)); // ZusiMeterLib 8.0.9
     public static readonly RoutedUICommand CommandOpenIPConnConf = new RoutedUICommand("TCP/IP Verbindung einstellen", nameof(CommandOpenIPConnConf), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandEditFullScreen = new RoutedUICommand("EDitor in FullScreenMode", nameof(CommandEditFullScreen), typeof(ZusiMeterControl));
 
@@ -503,6 +506,7 @@ namespace ZusiMeter
         //this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandSendToAutoStart, new ExecutedRoutedEventHandler(this.OnSendToAutoStart), new CanExecuteRoutedEventHandler(this.OnCanLoadLayout))); // 8.8.6-osm.104
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandSendToAutoStart, new ExecutedRoutedEventHandler(this.OnSendToAutoStart), (CanExecuteRoutedEventHandler)((s, e) => { if (ZusiMeterHost.Current.AutostartMoeglich) this.OnCanLoadLayout(s, e); else e.CanExecute = false; }))); // ZusiMeterLib: ueber ZusiMeterHost; in ZusiStart nicht moeglich (der Eintrag wuerde ZusiStart statt ZusiMeter starten) // 8.8.6-osm.104
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandFullScreen, new ExecutedRoutedEventHandler(this.OnFullScreen)));
+        this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandTracking, (ExecutedRoutedEventHandler)((s, e) => ZusiMeterHost.Current.TrackingFensterOeffnen()), (CanExecuteRoutedEventHandler)((s, e) => e.CanExecute = ZusiMeterHost.Current.TrackingMoeglich))); // ZusiMeterLib 8.0.9
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandOpenIPConnConf, new ExecutedRoutedEventHandler(this.OnOpenIPConnConf)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandEditFullScreen, new ExecutedRoutedEventHandler(this.OnEditFullScreen)));
         //this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandQuit, (ExecutedRoutedEventHandler)((s, e) => this.Close())));
@@ -677,7 +681,7 @@ namespace ZusiMeter
       this.ClearLayout(); // 8.8.6-osm.104
       this._trackWindow = false; // 8.8.6-osm.104
       this.CheckConfiguration(); // 8.8.6-osm.104
-      this.FenstergroesseZuruecksetzen(); // ZusiMeterLib 8.0.4
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.4, 8.0.9
     } // 8.8.6-osm.104
 
     // 8.8.6-osm.104: Layout in einem eigenen Fenster ohne Rand anzeigen (eigene Verbindung zu Zusi);
@@ -766,6 +770,9 @@ namespace ZusiMeter
     // ZusiMeterLib 8.0.4: Option "Beim Anzeigen Fenstergroesse automatisch an Layout anpassen"
     public const string OptionFensterAnLayout = "FitWindowToLayout";
     private Size? _fenstergroesseVorAnpassung;
+    private Size? _mindestgroesseVorAnpassung; // ZusiMeterLib 8.0.9
+    private const double KleinsteFensterbreite = 120.0; // ZusiMeterLib 8.0.9: Mindestgroesse des Fensters bei der Anzeige
+    private const double KleinsteFensterhoehe = 100.0; // ZusiMeterLib 8.0.9
 
     // ZusiMeterLib 8.0.4: Fenster an das angezeigte Layout anpassen (nur App-Modus, nur wenn die Anwendung es erlaubt).
     // Hoechstens so gross wie der Arbeitsbereich des Bildschirms; was dann nicht passt, ist ueber die Bildlaufleisten erreichbar.
@@ -780,19 +787,38 @@ namespace ZusiMeter
           return;
         if (this._fenstergroesseVorAnpassung == null)
           this._fenstergroesseVorAnpassung = new Size(fenster.ActualWidth, fenster.ActualHeight);
+        // ZusiMeterLib 8.0.9: Mindestgroesse der Anwendung (fuer Layoutauswahl und Editor, z.B. 400x300 in ZusiMeter.exe)
+        // waehrend der Anzeige herabsetzen - sonst bleibt das Fenster bei schmalen Layouts breiter als das Layout
+        // und laesst sich auch von Hand nicht kleiner ziehen
+        if (this._mindestgroesseVorAnpassung == null)
+        {
+          this._mindestgroesseVorAnpassung = new Size(fenster.MinWidth, fenster.MinHeight);
+          fenster.MinWidth = Math.Min(fenster.MinWidth, KleinsteFensterbreite);
+          fenster.MinHeight = Math.Min(fenster.MinHeight, KleinsteFensterhoehe);
+        }
+        // erst die Breite nach dem Layout (die Statusleiste verlangt nur ihren breitesten Eintrag) ...
         fenster.SizeToContent = SizeToContent.WidthAndHeight;
         this.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
         {
-          double breite = fenster.ActualWidth;
-          double hoehe = fenster.ActualHeight;
-          fenster.SizeToContent = SizeToContent.Manual;
           Rect bereich = ArbeitsbereichDesFensters(fenster);
-          fenster.Width = Math.Min(breite, bereich.Width);
-          fenster.Height = Math.Min(hoehe, bereich.Height);
-          if (fenster.Left + fenster.Width > bereich.Right)
-            fenster.Left = Math.Max(bereich.Left, bereich.Right - fenster.Width);
-          if (fenster.Top + fenster.Height > bereich.Bottom)
-            fenster.Top = Math.Max(bereich.Top, bereich.Bottom - fenster.Height);
+          double breite = Math.Min(fenster.ActualWidth, bereich.Width);
+          fenster.SizeToContent = SizeToContent.Manual;
+          fenster.Width = breite;
+          // ... dann die Hoehe bei dieser Breite (eine umgebrochene Statusleiste wird dabei mitgezaehlt)
+          fenster.SizeToContent = SizeToContent.Height;
+          this.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+          {
+            double hoehe = fenster.ActualHeight;
+            fenster.SizeToContent = SizeToContent.Manual;
+            fenster.Height = Math.Min(hoehe, bereich.Height);
+            // passt das Layout nicht in die Hoehe, braucht die senkrechte Bildlaufleiste Platz neben dem Layout
+            if (hoehe > bereich.Height)
+              fenster.Width = Math.Min(breite + SystemParameters.VerticalScrollBarWidth, bereich.Width);
+            if (fenster.Left + fenster.Width > bereich.Right)
+              fenster.Left = Math.Max(bereich.Left, bereich.Right - fenster.Width);
+            if (fenster.Top + fenster.Height > bereich.Bottom)
+              fenster.Top = Math.Max(bereich.Top, bereich.Bottom - fenster.Height);
+          }));
         }));
       }
       catch (Exception ex)
@@ -803,22 +829,38 @@ namespace ZusiMeter
 
     // ZusiMeterLib 8.0.4: Groesse vor der automatischen Anpassung wiederherstellen (zurueck zur Layoutauswahl,
     // und vor dem Speichern der Fenstergroesse beim Beenden der Anwendung)
+    // ZusiMeterLib 8.0.9: beim Wechsel von der Anzeige zu Layoutauswahl oder Editor. Der Anzeigebereich wird ausgeblendet,
+    // sonst behaelt er links die Breite des zuletzt angezeigten Layouts und schiebt die Layoutauswahl nach rechts.
+    private void AnzeigeVerlassen()
+    {
+      this.anzeigeScroller.Visibility = Visibility.Collapsed;
+      this.FenstergroesseZuruecksetzen();
+    }
+
     public void FenstergroesseZuruecksetzen()
     {
       try
       {
-        if (this._fenstergroesseVorAnpassung == null)
+        if (this._fenstergroesseVorAnpassung == null && this._mindestgroesseVorAnpassung == null)
           return;
-        Size groesse = this._fenstergroesseVorAnpassung.Value;
+        Size? groesse = this._fenstergroesseVorAnpassung;
+        Size? mindest = this._mindestgroesseVorAnpassung;
         this._fenstergroesseVorAnpassung = null;
+        this._mindestgroesseVorAnpassung = null;
         Window fenster = Window.GetWindow(this);
         if (fenster == null)
           return;
         fenster.SizeToContent = SizeToContent.Manual;
-        if (fenster.WindowState != WindowState.Normal)
-          return;
-        fenster.Width = groesse.Width;
-        fenster.Height = groesse.Height;
+        if (groesse.HasValue && fenster.WindowState == WindowState.Normal)
+        {
+          fenster.Width = groesse.Value.Width;
+          fenster.Height = groesse.Value.Height;
+        }
+        if (mindest.HasValue) // ZusiMeterLib 8.0.9: Mindestgroesse der Anwendung wiederherstellen
+        {
+          fenster.MinWidth = mindest.Value.Width;
+          fenster.MinHeight = mindest.Value.Height;
+        }
       }
       catch (Exception ex)
       {
@@ -1154,8 +1196,28 @@ namespace ZusiMeter
       return false;
     }
 
+    // ZusiMeterLib 8.0.9: Die Einstellungen liegen je Programmversion in einem eigenen Ordner (user.config).
+    // Ohne Uebernahme waren nach einem Update alle Optionen weg, z.B. "Fenstergroesse automatisch an Layout anpassen".
+    private static void EinstellungenDerVorversionUebernehmen()
+    {
+      try
+      {
+        if (Settings.Default.EinstellungenUebernommen)
+          return;
+        Settings.Default.Upgrade();
+        Settings.Default.EinstellungenUebernommen = true;
+        Settings.Default.Save();
+        ZusiMeterControl._log.Info("ZusiMeter: Einstellungen der Vorversion uebernommen");
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Einstellungen der Vorversion uebernehmen: " + ex.Message);
+      }
+    }
+
     private void ReadOptions()
     {
+      EinstellungenDerVorversionUebernehmen(); // ZusiMeterLib 8.0.9
       this.Host = Settings.Default.HostOrIP;
       this.Port = Settings.Default.Port;
       this.PrivateLayoutFolder = Settings.Default.PrivateLayoutFolder;
@@ -1564,12 +1626,18 @@ namespace ZusiMeter
       }
     }
 
+    // ZusiMeterLib 8.0.9: Symbole oben im Fenster ohne Rand (wie in frueheren ZusiMeter-Versionen)
     private void Rectangle_MouseDown(object sender, MouseButtonEventArgs e)
     {
-      //if (e.ChangedButton == MouseButton.Left)
-      //{
-      //  this.DragMove();
-      //}
+      if (e.ChangedButton != MouseButton.Left)
+        return;
+      e.Handled = true;
+      try { Window.GetWindow(this)?.DragMove(); } catch { }
+    }
+
+    private void RandlosSchliessen_Click(object sender, RoutedEventArgs e) // ZusiMeterLib 8.0.9
+    {
+      Window.GetWindow(this)?.Close();
     }
 
     private void Window_MouseDown(object sender, MouseButtonEventArgs e)
@@ -1803,6 +1871,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Collapsed;
+      this.anzeigeScroller.Visibility = Visibility.Visible; // ZusiMeterLib 8.0.9
 
 
       Visibility = Visibility.Visible;
@@ -2193,6 +2262,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.editorPage.Visibility = Visibility.Collapsed;
       this.startPage.Visibility = Visibility.Visible;
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
     }
 
     private void OnNewGraphicLayout(object sender, ExecutedRoutedEventArgs e)
@@ -2204,6 +2274,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       this.editorPage.Dispatcher.BeginInvoke(new Action(() => this.editorPage.NewLayout(false)), DispatcherPriority.Loaded);
     }
 
@@ -2216,6 +2287,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       this.editorPage.Dispatcher.BeginInvoke(new Action(() => this.editorPage.NewLayout(true)), DispatcherPriority.Loaded);
     }
 
@@ -2228,6 +2300,7 @@ namespace ZusiMeter
       this.ShowStatusBar = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       this._curentlayoutfile = (string)this.startPage.lvLayoutFiles.SelectedItem;
       //this.editorPage.Dispatcher.BeginInvoke((Delegate) (s => this.editorPage.LoadLayout(s)), DispatcherPriority.Loaded, (object) (string) this.startPage.lvLayoutFiles.SelectedItem);
       this.editorPage.Dispatcher.BeginInvoke(new Action(() =>
@@ -2259,6 +2332,7 @@ namespace ZusiMeter
       this.ShowMainMenu = true;
       this.startPage.Visibility = Visibility.Collapsed;
       this.editorPage.Visibility = Visibility.Visible;
+      this.AnzeigeVerlassen(); // ZusiMeterLib 8.0.9: Layoutauswahl/Editor wieder in der Groesse des Anwenders
       //this.editorPage.Dispatcher.BeginInvoke((Delegate) (s => this.editorPage.LoadLayout(s)), DispatcherPriority.Loaded, (object) openFileDialog2.FileName);
       this.editorPage.Dispatcher.BeginInvoke(new Action<string>(s =>
       {
