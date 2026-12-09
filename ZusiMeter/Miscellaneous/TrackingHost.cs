@@ -1,6 +1,7 @@
 // TrackingHost.cs - neu (V6.5.4): Anbindung der Baugruppe Tracking aus ZusiMeterGaugesLib 8.0.3 an Karte, Streckenplan und Tracking-Fenster von ZusiMeter.
 // Die Logik stand vorher direkt in der eingebetteten Kopie von ComponentTracking.
 // V8.1.0: Streckenplan aus Routegraph2Lib (Zugmarker in RoutegraphDaten), OSM-Karte entfaellt.
+// V8.1.0: Tracking auch, wenn das Fenster erst waehrend der Fahrt geoeffnet wird (UTM-Bezugspunkt nicht mehr verworfen).
 using System.IO;
 using ZusiCLIProject.Routegraph2;
 using ZusiMeter.Data;
@@ -10,7 +11,11 @@ namespace ZusiMeter.Miscellaneous
 {
   public class ZusiMeterTrackingHost : ITrackingHost
   {
-    public bool IsTrackingAvailable => TrackingDaten.Instance.routeGraph2Control != null;
+    //public bool IsTrackingAvailable => TrackingDaten.Instance.routeGraph2Control != null; // V8.1.0
+    // V8.1.0: immer true - die Baugruppe verwirft sonst alle Daten, solange das Tracking-Fenster zu ist. Zusi schickt den
+    // UTM-Bezugspunkt (UTM_RefX/RefY/Zone) aber nur einmal beim Start der Fahrt; ging er verloren, lag der Zug nach dem
+    // spaeteren Oeffnen des Fensters weit ausserhalb des Plans (Fadenkreuz verschwand). UpdatePosition prueft selbst auf null.
+    public bool IsTrackingAvailable => true;
 
     public void UpdatePosition(double utmX, double utmY, int utmZone, double drehwinkelZ)
     {

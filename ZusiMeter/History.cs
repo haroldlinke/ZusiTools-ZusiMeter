@@ -88,6 +88,7 @@ namespace ZusiMeter
   // - Die eigene OSM-Karte im Tracking-Fenster entfaellt (OSM ist als Hintergrund im Streckenplan verfuegbar)
   // - Tracking-Fenster ohne AvalonDock: der Streckenplan liegt direkt im Fenster (der innere Reiter liess sich schliessen und
   //   dann nicht wieder einblenden); Vollbild maximiert das Fenster randlos; kein Betriebsstellen-Kontextmenue (nur ZusiStart)
+  // - Tracking funktioniert auch, wenn das Tracking-Fenster erst waehrend einer laufenden Zugfahrt geoeffnet wird
 
 }
 
