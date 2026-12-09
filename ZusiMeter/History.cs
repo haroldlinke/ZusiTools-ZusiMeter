@@ -96,6 +96,13 @@ namespace ZusiMeter
   //   Zustand wird pro Layout gemerkt; im Editor unter "Abschnitte (ein-/ausklappbar)"; auch in der Layout-Vorschau
   // - Versionsnummer in der Titelzeile und im Fenster "Über ZusiMeter" (dort zusaetzlich die Version von ZusiMeterLib)
 
+  // 8.1.2 - 09.12.2026
+  // Fehlerbehebung (ZusiMeterLib 8.0.9):
+  // - Option "Fenstergröße automatisch an Layout anpassen": bei schmalen Layouts blieb das Fenster breiter als das Layout
+  //   (Mindestgröße 400x300 der Layoutauswahl) und ließ sich auch von Hand nicht kleiner ziehen. Während der Anzeige gilt
+  //   jetzt eine kleinere Mindestgröße; die Statusleiste bricht bei schmalem Fenster in eine zweite Zeile um.
+  //   Layoutauswahl und Editor bekommen wieder die vom Anwender eingestellte Fenstergröße.
+
 }
 
 

@@ -115,6 +115,12 @@
                  Visibility="{Binding ShowStatusBar, ElementName=ZusiMeter.ZusiMeterControl,Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}">-->
         <!--<StatusBar MouseRightButtonDown="StatusBar_MouseRightButtonDown" DockPanel.Dock="Bottom" Visibility="Visible">--> <!-- 8.8.6-osm.104 -->
         <StatusBar x:Name="statusBar" MouseRightButtonDown="StatusBar_MouseRightButtonDown" DockPanel.Dock="Bottom" Visibility="Visible"> <!-- 8.8.6-osm.104 -->
+        <!-- ZusiMeterLib 8.0.9: Statusleiste bestimmt nicht mehr die Mindestbreite des Fensters, bricht bei schmalem Fenster um -->
+        <StatusBar.ItemsPanel>
+          <ItemsPanelTemplate>
+            <ctl:StatusLeistePanel/>
+          </ItemsPanelTemplate>
+        </StatusBar.ItemsPanel>
           <StatusBarItem>
           <StackPanel Orientation="Horizontal"
                       Visibility="Visible">

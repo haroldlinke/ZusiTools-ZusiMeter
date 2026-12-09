@@ -111,6 +111,16 @@ namespace ZusiMeter.Properties
       set => this[nameof (ZusiConfiguration)] = (object) value;
     }
 
+    // ZusiMeterLib 8.0.9: false in einer neuen Programmversion - dann werden die Einstellungen der Vorversion uebernommen
+    [UserScopedSetting]
+    [DebuggerNonUserCode]
+    [DefaultSettingValue("False")]
+    public bool EinstellungenUebernommen
+    {
+      get => (bool)this[nameof(EinstellungenUebernommen)];
+      set => this[nameof(EinstellungenUebernommen)] = (object)value;
+    }
+
     [UserScopedSetting]
     [DebuggerNonUserCode]
     [DefaultSettingValue("1,2")]
