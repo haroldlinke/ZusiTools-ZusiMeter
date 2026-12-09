@@ -108,6 +108,8 @@ namespace ZusiMeter
     private readonly bool _ohneRand; // Steuerelement liegt in einem Fenster ohne Rand // 8.8.6-osm.104
     private Window _ohneRandFenster; // 8.8.6-osm.104
     public bool MenueSichtbar => this.AppModus && !this._ohneRand; // 8.8.6-osm.104
+    public bool TrackingSichtbar => this.MenueSichtbar && ZusiMeterHost.Current.TrackingMoeglich; // ZusiMeterLib 8.0.9: Symbol "T" in der Statusleiste
+    public bool RandlosSymboleSichtbar => this._ohneRand && !IsOptionSet("ShowNoMoveCloseIcons"); // ZusiMeterLib 8.0.9: Verschieben/Schliessen oben im Fenster ohne Rand
     private string? _curentlayoutfile = null;
     private static string? _selectedOptions = null;
     private static string? _currentlayoutfolder = null;
@@ -171,6 +173,7 @@ namespace ZusiMeter
     public static readonly RoutedUICommand CommandMinimizeApp = new RoutedUICommand("", nameof(CommandMinimizeApp), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandSendToAutoStart = new RoutedUICommand("Layout zu ZUSI-Autostart hinzufügen", nameof(CommandSendToAutoStart), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandFullScreen = new RoutedUICommand("Anzeige Ohne Rand", nameof(CommandFullScreen), typeof(ZusiMeterControl));
+    public static readonly RoutedUICommand CommandTracking = new RoutedUICommand("Tracking-Fenster öffnen", nameof(CommandTracking), typeof(ZusiMeterControl)); // ZusiMeterLib 8.0.9
     public static readonly RoutedUICommand CommandOpenIPConnConf = new RoutedUICommand("TCP/IP Verbindung einstellen", nameof(CommandOpenIPConnConf), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandEditFullScreen = new RoutedUICommand("EDitor in FullScreenMode", nameof(CommandEditFullScreen), typeof(ZusiMeterControl));
 
@@ -503,6 +506,7 @@ namespace ZusiMeter
         //this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandSendToAutoStart, new ExecutedRoutedEventHandler(this.OnSendToAutoStart), new CanExecuteRoutedEventHandler(this.OnCanLoadLayout))); // 8.8.6-osm.104
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandSendToAutoStart, new ExecutedRoutedEventHandler(this.OnSendToAutoStart), (CanExecuteRoutedEventHandler)((s, e) => { if (ZusiMeterHost.Current.AutostartMoeglich) this.OnCanLoadLayout(s, e); else e.CanExecute = false; }))); // ZusiMeterLib: ueber ZusiMeterHost; in ZusiStart nicht moeglich (der Eintrag wuerde ZusiStart statt ZusiMeter starten) // 8.8.6-osm.104
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandFullScreen, new ExecutedRoutedEventHandler(this.OnFullScreen)));
+        this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandTracking, (ExecutedRoutedEventHandler)((s, e) => ZusiMeterHost.Current.TrackingFensterOeffnen()), (CanExecuteRoutedEventHandler)((s, e) => e.CanExecute = ZusiMeterHost.Current.TrackingMoeglich))); // ZusiMeterLib 8.0.9
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandOpenIPConnConf, new ExecutedRoutedEventHandler(this.OnOpenIPConnConf)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandEditFullScreen, new ExecutedRoutedEventHandler(this.OnEditFullScreen)));
         //this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandQuit, (ExecutedRoutedEventHandler)((s, e) => this.Close())));
@@ -1622,12 +1626,18 @@ namespace ZusiMeter
       }
     }
 
+    // ZusiMeterLib 8.0.9: Symbole oben im Fenster ohne Rand (wie in frueheren ZusiMeter-Versionen)
     private void Rectangle_MouseDown(object sender, MouseButtonEventArgs e)
     {
-      //if (e.ChangedButton == MouseButton.Left)
-      //{
-      //  this.DragMove();
-      //}
+      if (e.ChangedButton != MouseButton.Left)
+        return;
+      e.Handled = true;
+      try { Window.GetWindow(this)?.DragMove(); } catch { }
+    }
+
+    private void RandlosSchliessen_Click(object sender, RoutedEventArgs e) // ZusiMeterLib 8.0.9
+    {
+      Window.GetWindow(this)?.Close();
     }
 
     private void Window_MouseDown(object sender, MouseButtonEventArgs e)

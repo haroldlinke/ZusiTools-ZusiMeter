@@ -42,6 +42,14 @@ namespace ZusiMeter.Data
     {
       try
       {
+        // V8.1.2: schon offen (z.B. ueber das Symbol "T" in der Statusleiste) - nur nach vorne holen statt ein zweites Fenster
+        if (this.trackingWindow != null && this.trackingWindow.IsLoaded)
+        {
+          if (this.trackingWindow.WindowState == WindowState.Minimized)
+            this.trackingWindow.WindowState = WindowState.Normal;
+          this.trackingWindow.Activate();
+          return;
+        }
         this.trackingWindow = new TrackingWindow();
         this.trackingWindow.Show();
       }

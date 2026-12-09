@@ -103,6 +103,11 @@ namespace ZusiMeter
   //   jetzt eine kleinere Mindestgröße; die Statusleiste bricht bei schmalem Fenster in eine zweite Zeile um.
   //   Layoutauswahl und Editor bekommen wieder die vom Anwender eingestellte Fenstergröße.
   // - Nach Zurück war die Layoutauswahl um die Breite des zuletzt angezeigten Layouts nach rechts verschoben.
+  // Wieder wie in früheren Versionen:
+  // - Statusleiste mit Symbolen statt Textknöpfen: Fenster immer im Vordergrund, Zurück (schwarzer Punkt), Ohne Rand (Quadrat),
+  //   Tracking-Fenster öffnen (T)
+  // - Fenster ohne Rand: oben rechts Verschieben (graues Quadrat) und Schließen (rotes X); ausblendbar mit der Option
+  //   "Layoutanzeige ohne Rahmen: Verstecke Verschiebe- und Schließenicon"
 
 }
 
