@@ -1,12 +1,12 @@
-﻿<Window x:Class="ZusiMeter.pages.TrackingWindow"
+﻿<!-- TrackingWindow.xaml - V8.1.0: Streckenplan aus Routegraph2Lib, ohne OSM-Karte -->
+<Window x:Class="ZusiMeter.pages.TrackingWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ZusiMeter.pages"
         xmlns:ad="https://github.com/Dirkster99/AvalonDock"
-        xmlns:routeGraph="clr-namespace:ZusiCLIProject.Routegraph2"
-        xmlns:gmap="clr-namespace:ZusiMeter.OSMGmap"
+        xmlns:routeGraph="clr-namespace:ZusiCLIProject.Routegraph2;assembly=Routegraph2Lib"
         ResizeMode="CanResize"
         mc:Ignorable="d"
         Title="TrackingWindow" 
@@ -17,9 +17,7 @@
       <ad:LayoutRoot>
         <ad:LayoutPanel Orientation="Horizontal">
         <ad:LayoutAnchorablePane>
-          <ad:LayoutAnchorable Title="OpenStreetMap" ContentId="OSMMap">
-            <gmap:OSMGmapControl/>
-          </ad:LayoutAnchorable>
+          <!-- V8.1.0: OSM-Karte entfaellt, der Streckenplan (Routegraph2Lib) kann OSM als Hintergrund zeigen -->
           <ad:LayoutAnchorable Title="Streckenplan" ContentId="RouteGraph">
             <routeGraph:RouteGraph2Control/>
           </ad:LayoutAnchorable>

@@ -1,6 +1,8 @@
-// TrackingDaten.cs - neu (V8.1.0): Zustand von Tracking-Fenster, Streckenplan (RouteGraph2) und OSM-Karte.
+// TrackingDaten.cs - neu (V8.1.0): Zustand von Tracking-Fenster und Streckenplan (RouteGraph2).
 // Diese Teile gibt es nur in der eigenstaendigen ZusiMeter-App; sie standen vorher im DataManager und im MainWindow,
 // die jetzt aus der gemeinsamen Bibliothek ZusiMeterLib kommen.
+// V8.1.0: Streckenplan kommt aus der Bibliothek Routegraph2Lib (gemeinsam mit ZusiStart); dessen Zustand (Zugmarker,
+// UTM-/Canvas-Grenzen, zu oeffnender Fahrplan) liegt dort in RoutegraphDaten. Die OSM-Karte entfaellt.
 using System;
 using System.Windows;
 using ZusiCLIProject.Routegraph2;
@@ -10,8 +12,8 @@ using ZusiMeter.pages;
 #nullable disable
 namespace ZusiMeter.Data
 {
-  public record UtmBounds(double MinE, double MinN, double MaxE, double MaxN);
-  public record CanvasBounds(double MinX, double MinY, double MaxX, double MaxY);
+  //public record UtmBounds(double MinE, double MinN, double MaxE, double MaxN);     // V8.1.0: jetzt in Routegraph2Lib
+  //public record CanvasBounds(double MinX, double MinY, double MaxX, double MaxY);  // V8.1.0: jetzt in Routegraph2Lib
 
   public class TrackingDaten
   {
@@ -23,16 +25,17 @@ namespace ZusiMeter.Data
     public TrackingWindow trackingWindow;
 
     // routegraph related
-    public RouteGraph2Control routeGraph2Control;
-    public OSMGmap.OSMGmapControl osmGmapControl;
+    //public RouteGraph2Control routeGraph2Control;       // V8.1.0
+    //public OSMGmap.OSMGmapControl osmGmapControl;       // V8.1.0: OSM-Karte entfaellt
+    //public TrackingItem rg_trackingItem = null;         // V8.1.0: RoutegraphDaten.Instance.rg_trackingItem
+    //public int utm_dx = 0;                              // V8.1.0: RoutegraphDaten
+    //public int utm_dy = 0;                              // V8.1.0: RoutegraphDaten
+    //public UtmBounds utmBounds = new UtmBounds(0, 0, 0, 0);          // V8.1.0: RoutegraphDaten
+    //public CanvasBounds canvasBounds = new CanvasBounds(0, 0, 0, 0); // V8.1.0: RoutegraphDaten
+    //public string routeGraphOpenFile = "";              // V8.1.0: RoutegraphDaten
 
-    public TrackingItem rg_trackingItem = null;
-
-    public int utm_dx = 0;
-    public int utm_dy = 0;
-    public UtmBounds utmBounds = new UtmBounds(0, 0, 0, 0);
-    public CanvasBounds canvasBounds = new CanvasBounds(0, 0, 0, 0);
-    public string routeGraphOpenFile = "";
+    /// <summary>Streckenplan im Tracking-Fenster (null, solange es noch nicht geoeffnet wurde).</summary>
+    public RouteGraph2Control routeGraph2Control => RouteGraph2Control.Aktiv; // V8.1.0
 
     // bisher MainWindow.OnOpenTrackingWindow
     public void OpenTrackingWindow()
@@ -54,12 +57,13 @@ namespace ZusiMeter.Data
     {
       try
       {
-        if (this.routeGraph2Control != null)
+        var rg = this.routeGraph2Control;
+        if (rg != null)
         {
-          await this.routeGraph2Control.Dispatcher.InvokeAsync(() =>
+          await rg.Dispatcher.InvokeAsync(() =>
           {
-            this.routeGraph2Control.ModulOeffnen([filename]);
-            this.routeGraphOpenFile = "";
+            rg.ModulOeffnen([filename]);
+            RoutegraphDaten.Instance.routeGraphOpenFile = ""; // V8.1.0
           });
         }
       }

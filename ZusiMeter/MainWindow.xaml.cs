@@ -1,7 +1,7 @@
 // MainWindow.xaml.cs - V8.1.0: duenne Huelle um ZusiMeterAppControl aus ZusiMeterLib.
 // Frueher stand hier die ganze App-Logik (gleicher Code wie in ZusiStart kopiert). Jetzt bleibt in der exe nur,
 // was es nur in der eigenstaendigen App gibt: Start-Layout von der Kommandozeile, Fensterposition,
-// Eintraege im Zusi-Menue beim Schliessen und das Tracking-Fenster (Streckenplan, OSM-Karte).
+// Eintraege im Zusi-Menue beim Schliessen und das Tracking-Fenster (Streckenplan).
 // Das Fenster hat eine feste, vom Anwender einstellbare Groesse; Position und Groesse werden beim Beenden gespeichert.
 using log4net;
 using System;
@@ -25,8 +25,10 @@ namespace ZusiMeter
     {
       this.InitializeComponent();
 
-      // Baugruppe Tracking aus ZusiMeterGaugesLib an Tracking-Fenster, Streckenplan und OSM-Karte anbinden
+      // Baugruppe Tracking aus ZusiMeterGaugesLib an Tracking-Fenster und Streckenplan anbinden
       ZusiMeterGaugesLib.Interfaces.TrackingHost.Current = new ZusiMeterTrackingHost();
+      // V8.1.0: Streckenplan (Routegraph2Lib, gemeinsam mit ZusiStart) an ZusiMeter anbinden
+      ZusiCLIProject.Routegraph2.RoutegraphHost.Current = new ZusiMeterRoutegraphHost();
 
       // Kommandozeile: ZusiMeter.exe <Layoutdatei.zmlf> startet direkt mit diesem Layout (z.B. aus dem Zusi-Menue)
       string startLayout = null;
