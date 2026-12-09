@@ -105,6 +105,7 @@ namespace ZusiMeter
   // - Nach Zurück war die Layoutauswahl um die Breite des zuletzt angezeigten Layouts nach rechts verschoben.
   // - Beim ersten Anzeigen nach dem Programmstart konnte das Fenster auf Menü und Statusleiste zusammenschrumpfen (Layout leer),
   //   wenn das Layout noch nicht fertig aufgebaut war. Die Größe wird jetzt aus dem Layoutraster berechnet.
+  // - Layoutanzeige: Hintergrund des Layouts (z.B. Holzoptik) und Zoom fehlten, weil die Bindungen ihr Ziel nicht fanden
   // Wieder wie in früheren Versionen:
   // - Statusleiste mit Symbolen statt Textknöpfen: Fenster immer im Vordergrund, Zurück (schwarzer Punkt), Ohne Rand (Quadrat),
   //   Tracking-Fenster öffnen (T)

@@ -196,14 +196,16 @@
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
+          <!-- ZusiMeterLib 8.0.9: Bindungen ueber RelativeSource - ElementName=ZusiMeterControl fand nichts (das Control hat keinen Namen),
+               dadurch fehlten Layouthintergrund (z.B. Holzoptik) und Zoom in der Anzeige -->
           <Grid x:Name="layoutGrid"
-                Visibility="{Binding SelectLayout, ElementName=ZusiMeterControl, Converter={StaticResource ReverseBoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"
-                Background="{Binding ElementName=ZusiMeterControl, Path=LayoutBackground.Background, Mode=OneWay}"
+                Visibility="{Binding SelectLayout, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource ReverseBoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"
+                Background="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Path=LayoutBackground.Background, Mode=OneWay}"
                 Grid.Row="1" Grid.Column="0">
 
             <FrameworkElement.LayoutTransform>
-              <ScaleTransform CenterX="0" CenterY="0" ScaleX="{Binding Zoom, ElementName=ZusiMeterControl, Mode=OneWay}"
-                              ScaleY="{Binding Zoom, ElementName=ZusiMeterControl, Mode=OneWay}"/>
+              <ScaleTransform CenterX="0" CenterY="0" ScaleX="{Binding Zoom, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay}"
+                              ScaleY="{Binding Zoom, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Mode=OneWay}"/>
             </FrameworkElement.LayoutTransform>
 
           </Grid>
