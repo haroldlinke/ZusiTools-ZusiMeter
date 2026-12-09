@@ -12,8 +12,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using System.Xml.Linq;
 using ZusiMeterGaugesLib.Common;
 using ZusiMeterGaugesLib.Controls;
@@ -34,6 +36,7 @@ namespace ZusiMeter.Controls
     private static readonly ILog Log = LogManager.GetLogger(typeof (LayoutGrid));
     private readonly LayoutBackground _background = new LayoutBackground();
     private HoverAdorner _adorner;
+    private AbschnittAdorner _abschnittAdorner; // ZusiMeterLib 8.0.5
     private readonly LayoutGrid.FieldStates _fieldStates = new LayoutGrid.FieldStates();
     private int _colWidth = 50;
     private int _rowHeight = 50;
@@ -107,6 +110,15 @@ namespace ZusiMeter.Controls
       {
         GaugeHelper.RegisterHandler();
         TreeViewHelper.RegisterHandler();
+        if (this._abschnittAdorner == null) // ZusiMeterLib 8.0.5: Abschnitte im Editor markieren
+        {
+          AdornerLayer layer = AdornerLayer.GetAdornerLayer((Visual) this);
+          if (layer != null)
+          {
+            this._abschnittAdorner = new AbschnittAdorner(this);
+            layer.Add((Adorner) this._abschnittAdorner);
+          }
+        }
       });
     }
 
@@ -137,6 +149,7 @@ namespace ZusiMeter.Controls
       this.RecalculateSize();
       this._background.Initialize(textMode ? BackgroundSettings.DefaultTextBackground : BackgroundSettings.DefaultDialBackground);
       DataManager.Instance.IsLayoutDirty = false;
+      this._abschnittAdorner?.InvalidateVisual(); // ZusiMeterLib 8.0.5
     }
 
     public void LoadLayout(string layoutFile)
@@ -218,6 +231,10 @@ namespace ZusiMeter.Controls
             dc.DrawRectangle((Brush) solidColorBrush, (Pen) null, rectangle);
         }
       }
+      // ZusiMeterLib 8.0.5: Abschnittsmarkierung nachziehen (nicht direkt im Rendern)
+      AbschnittAdorner abschnittAdorner = this._abschnittAdorner;
+      if (abschnittAdorner != null)
+        this.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(abschnittAdorner.InvalidateVisual));
     }
 
     private void OnSelectedGaugeChanged(IGaugeControl value)
@@ -637,6 +654,64 @@ namespace ZusiMeter.Controls
     private void Gauge_Dirty(object sender, EventArgs e)
     {
       DataManager.Instance.IsLayoutDirty = true;
+      if (sender is AbschnittControl) // ZusiMeterLib 8.0.5: Markierung neu zeichnen
+        this.InvalidateVisual();
+    }
+
+    /// <summary>
+    /// ZusiMeterLib 8.0.5: markiert im Editor die Zeilen jedes Abschnitts (blau)
+    /// und Anzeigen, die nur teilweise in einem Abschnitt liegen (rot).
+    /// </summary>
+    private sealed class AbschnittAdorner : Adorner
+    {
+      private static readonly Brush _flaeche = AbschnittAdorner.Eingefroren((Brush) new SolidColorBrush(Color.FromArgb((byte) 40, (byte) 30, (byte) 144, byte.MaxValue)));
+      private static readonly Pen _rand = AbschnittAdorner.Eingefroren(new Pen((Brush) new SolidColorBrush(Color.FromRgb((byte) 30, (byte) 144, byte.MaxValue)), 2.0) { DashStyle = DashStyles.Dash });
+      private static readonly Pen _warnung = AbschnittAdorner.Eingefroren(new Pen((Brush) Brushes.Red, 3.0));
+      private readonly LayoutGrid _grid;
+
+      public AbschnittAdorner(LayoutGrid grid)
+        : base((UIElement) grid)
+      {
+        this._grid = grid;
+        this.IsHitTestVisible = false;
+      }
+
+      private static T Eingefroren<T>(T f) where T : Freezable
+      {
+        f.Freeze();
+        return f;
+      }
+
+      protected override void OnRender(DrawingContext dc)
+      {
+        List<UIElement> anzeigen = new List<UIElement>();
+        List<AbschnittControl> abschnitte = new List<AbschnittControl>();
+        foreach (UIElement child in this._grid.Children)
+        {
+          if (child is AbschnittControl abschnitt)
+            abschnitte.Add(abschnitt);
+          if (child is IGaugeControl)
+            anzeigen.Add(child);
+        }
+        double breite = this._grid.ActualWidth;
+        foreach (AbschnittControl abschnitt in abschnitte)
+        {
+          int von = Grid.GetRow((UIElement) abschnitt) + 1;
+          int bis = von + abschnitt.Zeilen; // erste Zeile nach dem Abschnitt
+          if (abschnitt.Zeilen <= 0)
+            continue;
+          dc.DrawRectangle(AbschnittAdorner._flaeche, AbschnittAdorner._rand, new Rect(1.0, (double) (von * this._grid._rowHeight), Math.Max(0.0, breite - 2.0), (double) (abschnitt.Zeilen * this._grid._rowHeight)));
+          foreach (UIElement anzeige in anzeigen)
+          {
+            int oben = Grid.GetRow(anzeige);
+            int unten = oben + Math.Max(1, Grid.GetRowSpan(anzeige));
+            bool ueberlappt = oben < bis && unten > von;
+            bool ganzDrin = oben >= von && unten <= bis;
+            if (ueberlappt && !ganzDrin)
+              dc.DrawRectangle((Brush) null, AbschnittAdorner._warnung, new Rect((double) (Grid.GetColumn(anzeige) * this._grid._colWidth), (double) (oben * this._grid._rowHeight), (double) (Math.Max(1, Grid.GetColumnSpan(anzeige)) * this._grid._colWidth), (double) ((unten - oben) * this._grid._rowHeight)));
+          }
+        }
+      }
     }
 
     private void OnBackgroundModeChanged(object sender, EventArgs a)
@@ -748,7 +823,7 @@ namespace ZusiMeter.Controls
       {
         if (!(element.Name.LocalName == "Background"))
         {
-          IGaugeTemplate template = GaugeTemplateFactory.CreateTemplate(e.Namespace, element, num);
+          IGaugeTemplate template = LayoutTemplateFactory.CreateTemplate(e.Namespace, element, num); // ZusiMeterLib 8.0.5: auch Abschnitte
           if (template != null)
           {
             //Coordinate coordinate; **HLI

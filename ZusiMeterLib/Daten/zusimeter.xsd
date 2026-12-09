@@ -931,6 +931,20 @@
 		<xs:attribute name="mode" type="st_backgroundmode" use="required"/>
 	</xs:complexType>
 
+	<!-- Kopfzeile eines klappbaren Abschnitts (ZusiMeterLib 8.0.5) -->
+	<xs:complexType name="ct_abschnitt">
+		<xs:annotation>
+			<xs:documentation>Kopfzeile eines klappbaren Abschnitts. Der Abschnitt umfasst die Rasterzeilen direkt darunter.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="ct_gauge_base">
+				<xs:attribute name="Titel" type="xs:string"/>
+				<xs:attribute name="Zeilen" type="xs:int" default="4"/>
+				<xs:attribute name="Eingeklappt" type="xs:boolean" default="false"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
 	<!-- Layout -->
 	<xs:complexType name="ct_layout">
 		<xs:annotation>
@@ -949,6 +963,7 @@
 				<xs:element name="Component" type="ct_component"/>
 				<xs:element name="TextComponent" type="ct_component"/>
 				<xs:element name="Operator" type="ct_operator"/>
+				<xs:element name="Abschnitt" type="ct_abschnitt"/>
 			</xs:choice>
 		</xs:sequence>
 		<xs:attribute name="version" type="xs:float" use="required"/>
