@@ -30,7 +30,7 @@ namespace ZusiMeter.Classes
     private static readonly DependencyPropertyKey _keyIsMouseOverItem = DependencyProperty.RegisterAttachedReadOnly("IsMouseOverItem", typeof (bool), typeof (GaugeHelper), new PropertyMetadata((object) false, new PropertyChangedCallback(GaugeHelper.IsMouseOverItemChanged), new CoerceValueCallback(GaugeHelper.CalculateIsMouseOverItem)));
     public static readonly DependencyProperty IsMouseOverItemProperty = GaugeHelper._keyIsMouseOverItem.DependencyProperty;
     private static readonly RoutedEvent UpdateOverItemEvent = EventManager.RegisterRoutedEvent("UpdateOverItem", RoutingStrategy.Bubble, typeof (RoutedEventHandler), typeof (GaugeHelper));
-    private static readonly Type[] _types = new Type[7]
+    private static readonly Type[] _types = new Type[8]
     {
       typeof (Gauge),
       typeof (Tachometer),
@@ -38,7 +38,8 @@ namespace ZusiMeter.Classes
       typeof (MultiColorControlLamp),
       typeof (GaugeControlBase),
       typeof (ComponentControl),
-      typeof (OperatorControl)
+      typeof (OperatorControl),
+      typeof (AbschnittControl) // ZusiMeterLib 8.0.6: Abschnitt im Editor auswaehlbar (Eigenschaften)
     };
 
     public static HoverAdorner GetAdorner(DependencyObject d)
