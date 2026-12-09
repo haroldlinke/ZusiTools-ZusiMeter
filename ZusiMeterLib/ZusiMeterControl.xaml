@@ -32,7 +32,7 @@
 
     <DockPanel x:Name="mainPanel">
       <!-- 8.8.6-osm.104: Menue der ZusiMeter-App, nur im App-Modus (Reiter "ZusiMeterApp") -->
-      <Menu DockPanel.Dock="Top" Padding="0,0"
+      <Menu x:Name="hauptMenue" DockPanel.Dock="Top" Padding="0,0"
             Visibility="{Binding MenueSichtbar, RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter={x:Static Visibility.Collapsed}}"> <!-- 8.8.6-osm.104 -->
         <MenuItem Header="_Datei"> <!-- 8.8.6-osm.104 -->
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandNewGraphicLayout}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>

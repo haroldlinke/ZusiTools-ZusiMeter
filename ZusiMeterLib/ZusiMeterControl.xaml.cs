@@ -796,30 +796,11 @@ namespace ZusiMeter
           fenster.MinWidth = Math.Min(fenster.MinWidth, KleinsteFensterbreite);
           fenster.MinHeight = Math.Min(fenster.MinHeight, KleinsteFensterhoehe);
         }
-        // erst die Breite nach dem Layout (die Statusleiste verlangt nur ihren breitesten Eintrag) ...
-        fenster.SizeToContent = SizeToContent.WidthAndHeight;
-        this.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
-        {
-          Rect bereich = ArbeitsbereichDesFensters(fenster);
-          double breite = Math.Min(fenster.ActualWidth, bereich.Width);
-          fenster.SizeToContent = SizeToContent.Manual;
-          fenster.Width = breite;
-          // ... dann die Hoehe bei dieser Breite (eine umgebrochene Statusleiste wird dabei mitgezaehlt)
-          fenster.SizeToContent = SizeToContent.Height;
-          this.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
-          {
-            double hoehe = fenster.ActualHeight;
-            fenster.SizeToContent = SizeToContent.Manual;
-            fenster.Height = Math.Min(hoehe, bereich.Height);
-            // passt das Layout nicht in die Hoehe, braucht die senkrechte Bildlaufleiste Platz neben dem Layout
-            if (hoehe > bereich.Height)
-              fenster.Width = Math.Min(breite + SystemParameters.VerticalScrollBarWidth, bereich.Width);
-            if (fenster.Left + fenster.Width > bereich.Right)
-              fenster.Left = Math.Max(bereich.Left, bereich.Right - fenster.Width);
-            if (fenster.Top + fenster.Height > bereich.Bottom)
-              fenster.Top = Math.Max(bereich.Top, bereich.Bottom - fenster.Height);
-          }));
-        }));
+        // ZusiMeterLib 8.0.9: Groesse aus dem Layoutraster berechnen statt ueber SizeToContent. SizeToContent hing davon ab,
+        // dass WPF das Layout schon fertig gemessen hatte - beim ersten Anzeigen nach einem neuen Build (langsamer Start)
+        // war es das manchmal noch nicht, und das Fenster schrumpfte auf Menue und Statusleiste zusammen.
+        fenster.SizeToContent = SizeToContent.Manual;
+        this.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => this.FenstergroesseBerechnen(fenster)));
       }
       catch (Exception ex)
       {
@@ -827,6 +808,51 @@ namespace ZusiMeter
       }
     }
 
+    // ZusiMeterLib 8.0.9: Fenstergroesse = Layoutraster (Spalten/Zeilen mal Zoom, eingeklappte Abschnitte mit Hoehe 0)
+    // + Menue + Statusleiste (bei dieser Breite, ggf. umgebrochen) + Fensterrahmen; hoechstens der Arbeitsbereich.
+    private void FenstergroesseBerechnen(Window fenster)
+    {
+      try
+      {
+        if (fenster == null || fenster.WindowState != WindowState.Normal || this.SelectLayout || this.ActualWidth <= 0)
+          return;
+        double zoom = this.Zoom > 0.0 ? this.Zoom : 1.0;
+        double layoutBreite = this.layoutGrid.ColumnDefinitions.Sum(c => c.Width.IsAbsolute ? c.Width.Value : c.ActualWidth) * zoom;
+        double layoutHoehe = this.layoutGrid.RowDefinitions.Sum(r => r.Height.IsAbsolute ? r.Height.Value : r.ActualHeight) * zoom;
+        if (layoutBreite <= 0.0 || layoutHoehe <= 0.0)
+          return;
+        double rahmenBreite = Math.Max(0.0, fenster.ActualWidth - this.ActualWidth);
+        double rahmenHoehe = Math.Max(0.0, fenster.ActualHeight - this.ActualHeight);
+        Rect bereich = ArbeitsbereichDesFensters(fenster);
+        double breite = Math.Min(layoutBreite + rahmenBreite, bereich.Width);
+        double innen = Math.Max(0.0, breite - rahmenBreite);
+        double menue = this.hauptMenue.Visibility == Visibility.Visible ? this.hauptMenue.ActualHeight : 0.0;
+        double statusleiste = 0.0;
+        if (this.statusBar.Visibility == Visibility.Visible)
+        {
+          this.statusBar.Measure(new Size(innen, double.PositiveInfinity));
+          statusleiste = this.statusBar.DesiredSize.Height;
+        }
+        double hoehe = layoutHoehe + menue + statusleiste + rahmenHoehe;
+        if (breite < layoutBreite + rahmenBreite) // zu breit fuer den Bildschirm: waagerechte Bildlaufleiste
+          hoehe += SystemParameters.HorizontalScrollBarHeight;
+        if (hoehe > bereich.Height) // zu hoch: senkrechte Bildlaufleiste neben dem Layout
+        {
+          hoehe = bereich.Height;
+          breite = Math.Min(breite + SystemParameters.VerticalScrollBarWidth, bereich.Width);
+        }
+        fenster.Width = Math.Max(breite, fenster.MinWidth);
+        fenster.Height = Math.Max(hoehe, fenster.MinHeight);
+        if (fenster.Left + fenster.Width > bereich.Right)
+          fenster.Left = Math.Max(bereich.Left, bereich.Right - fenster.Width);
+        if (fenster.Top + fenster.Height > bereich.Bottom)
+          fenster.Top = Math.Max(bereich.Top, bereich.Bottom - fenster.Height);
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Fenstergroesse berechnen: " + ex.Message);
+      }
+    }
     // ZusiMeterLib 8.0.4: Groesse vor der automatischen Anpassung wiederherstellen (zurueck zur Layoutauswahl,
     // und vor dem Speichern der Fenstergroesse beim Beenden der Anwendung)
     // ZusiMeterLib 8.0.9: beim Wechsel von der Anzeige zu Layoutauswahl oder Editor. Der Anzeigebereich wird ausgeblendet,
