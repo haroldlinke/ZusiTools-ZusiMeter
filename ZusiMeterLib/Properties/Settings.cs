@@ -123,7 +123,9 @@ namespace ZusiMeter.Properties
 
     [UserScopedSetting]
     [DebuggerNonUserCode]
-    [DefaultSettingValue("1,2")]
+    // ZusiMeterLib 8.0.9: Vorgabe "Fenstergroesse automatisch an Layout anpassen" eingeschaltet (vorher "1,2" = keine Option).
+    // Wichtig, weil die Einstellungen je Programmpfad gespeichert werden: eine ZusiMeter.exe an neuem Ort startet mit den Vorgaben.
+    [DefaultSettingValue("FitWindowToLayout")]
     public string OptionListSelectedItems
     {
       get => (string)this[nameof(OptionListSelectedItems)];
