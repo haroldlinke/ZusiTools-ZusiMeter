@@ -1,3 +1,4 @@
+# Release_erstellen.ps1 - Version: 8.1.2 (2026-12-09) - Release-Note: beliebige Ueberschriften in History.cs, -AbVersion, -NurReleasenote
 # Release_erstellen.ps1 - Version: 8.1.1 (2026-12-09) - ZusiMeter-Release bauen, verkleinern, als ZIP und za7 in den
 #                                                       Download-Ordner legen (nach dem Vorbild von ZusiStart 8.8.5-osm.95)
 #
@@ -27,6 +28,8 @@
 #   powershell -ExecutionPolicy Bypass -File Release_erstellen.ps1 -Probelauf      # nur anzeigen, was entfernt wuerde, keine ZIP
 #   powershell -ExecutionPolicy Bypass -File Release_erstellen.ps1 -Version 8.1.2  # anderer Versionsname in der ZIP
 #   powershell -ExecutionPolicy Bypass -File Release_erstellen.ps1 -OhneZa7        # ohne za7-Datei
+#   powershell -ExecutionPolicy Bypass -File Release_erstellen.ps1 -AbVersion 8.1.1   # Release-Note mit allen Versionen ab 8.1.1
+#   powershell -ExecutionPolicy Bypass -File Release_erstellen.ps1 -NurReleasenote    # nur die Release-Note (mit -Probelauf nach %TEMP%)
 
 param(
   [string]$ProjektOrdner  = $PSScriptRoot,
@@ -40,6 +43,8 @@ param(
   [string]$Signatur       = 'Harold',
   [string]$Za7Ordner      = 'D:\Development\ZUSI-Tools\_releases\ZusiMeter_inst\ZusiMeter_inst',  # Rahmen der za7
   [string]$SiebenZip      = '',                                              # Pfad zu 7z.exe (leer = suchen)
+  [string]$AbVersion      = '',                                              # 8.1.2 Release-Note mit allen Abschnitten ab dieser Version
+  [switch]$NurReleasenote,                                                   # 8.1.2 nur die Release-Note erzeugen
   [switch]$OhneZa7,
   [switch]$OhneBuild,
   [switch]$Probelauf,
@@ -120,65 +125,88 @@ function ErzeugeZa7([string]$programmOrdner, [string]$rahmen, [string]$version, 
 
 # Release-Note aus History.cs
 #   Die Eintraege stehen dort als Kommentare, aelteste Version oben:
-#     // 8.1.1 - 09.12.2026
-#     // Neu:
+#     // 8.1.2 - 09.12.2026
+#     // Fehlerbehebung (ZusiMeterLib 8.0.9):
 #     // - Punkt
 #     //   Fortsetzung
-#   Genommen wird der Abschnitt der angegebenen Version, sonst der letzte (neueste) im File.
-#   "Neu:" -> "Neue Funktionen:", "Korrekturen:" und "Aenderungen:" bleiben, "Hinweise:" -> "Wichtige Hinweise:";
-#   "- Punkt" -> [*]Punkt, eingerueckte "  - Punkt" -> Unterliste
-function ErzeugeReleasenote([string]$historyDatei, [string]$version) {
+#   Genommen wird der Abschnitt der angegebenen Version (sonst der neueste); mit -AbVersion alle Abschnitte von
+#   AbVersion bis Version, jeweils mit eigener Kopfzeile (z.B. wenn die Vorversion nie veroeffentlicht wurde).
+#   8.1.2: Jede nicht eingerueckte Zeile, die mit ":" endet und nicht mit "-" beginnt, ist eine Ueberschrift
+#   (z.B. "Fehlerbehebung (ZusiMeterLib 8.0.9):", "Wieder wie in frueheren Versionen:"); "Neu:" -> "Neue Funktionen:",
+#   "Hinweise:" -> "Wichtige Hinweise:". "- Punkt" -> [*]Punkt, eingerueckte "  - Punkt" -> Unterliste
+function VersionsSchluessel([string]$v) {
+  $teile = @(($v -replace '[^\d\.].*$', '').Split('.') | Where-Object { $_ -ne '' } | ForEach-Object { [int]$_ })
+  while ($teile.Count -lt 4) { $teile += 0 }
+  '{0:D5}.{1:D5}.{2:D5}.{3:D5}' -f $teile[0], $teile[1], $teile[2], $teile[3]
+}
+
+function ErzeugeReleasenote([string]$historyDatei, [string]$version, [string]$abVersion) {
   # nur Kommentarzeilen, ohne das fuehrende "//"
   $zeilen = @(Get-Content -LiteralPath $historyDatei -Encoding UTF8 | ForEach-Object {
     if ($_ -match '^\s*//\s?(.*)$') { $Matches[1] }
   })
-  $kopf = '^\s*(\d+\.\d+\.\d+\S*)\s+-\s+'
-  $start = -1
-  for ($i = 0; $i -lt $zeilen.Count; $i++) {
-    if ($zeilen[$i] -match $kopf) {
-      if ($Matches[1] -eq $version) { $start = $i; break }
-      $start = $i                                      # sonst bleibt der letzte (neueste) Abschnitt
-    }
-  }
-  if ($start -lt 0) { throw "Kein Versionsabschnitt in $historyDatei gefunden" }
-  $gefunden = ([regex]::Match($zeilen[$start], $kopf)).Groups[1].Value
-  if ($gefunden -ne $version) {
-    Write-Host "Hinweis: kein Abschnitt fuer $version in History.cs - Release-Note aus Abschnitt $gefunden" -ForegroundColor Yellow
-  }
+  $kopf = '^\s*(\d+\.\d+\.\d+\S*)\s+-\s+(.*)$'
 
-  $abschnitte = [ordered]@{}
-  $aktuell = 'Korrekturen und neue Funktionen'
+  # alle Versionsabschnitte einlesen
+  $bloecke = New-Object System.Collections.Generic.List[object]
+  $block = $null
+  $aktuell = $null
   $letzter = $null
-  for ($i = $start + 1; $i -lt $zeilen.Count; $i++) {
-    $z = $zeilen[$i].TrimEnd()
-    if ($z -match $kopf) { break }                     # naechste Version
-    if ($z -match '^\s*(Neu|Neue Funktionen)\s*:\s*$')  { $aktuell = 'Neue Funktionen';   $letzter = $null; continue }
-    if ($z -match '^\s*Korrekturen\s*:\s*$')            { $aktuell = 'Korrekturen';       $letzter = $null; continue }
-    if ($z -match '^\s*(.nderungen|Aenderungen)\s*:\s*$') { $aktuell = $z.Trim().TrimEnd(':').Trim(); $letzter = $null; continue }
-    if ($z -match '^\s*Hinweise?\s*:\s*$')              { $aktuell = 'Wichtige Hinweise'; $letzter = $null; continue }
-    if (-not $abschnitte.Contains($aktuell)) { $abschnitte[$aktuell] = New-Object System.Collections.Generic.List[object] }
+  foreach ($zeile in $zeilen) {
+    $z = $zeile.TrimEnd()
+    if ($z -match $kopf) {
+      $block = [pscustomobject]@{ Version = $Matches[1]; Kopf = $z.Trim(); Abschnitte = [ordered]@{} }
+      $bloecke.Add($block); $aktuell = 'Korrekturen und neue Funktionen'; $letzter = $null; continue
+    }
+    if (-not $block) { continue }
+    if ($z -match '^\S' -and $z -notmatch '^-' -and $z -match ':\s*$') {      # Ueberschrift
+      $name = $z.Trim().TrimEnd(':').Trim()
+      if ($name -match '^(Neu|Neue Funktionen)$') { $name = 'Neue Funktionen' }
+      elseif ($name -match '^Hinweise?$')        { $name = 'Wichtige Hinweise' }
+      $aktuell = $name; $letzter = $null; continue
+    }
     if ($z -match '^\s{2,}-\s+(.*)$' -and $letzter) { $letzter.Unter.Add($Matches[1]); continue }
     if ($z -match '^\s*-\s+(.*)$') {
+      if (-not $block.Abschnitte.Contains($aktuell)) { $block.Abschnitte[$aktuell] = New-Object System.Collections.Generic.List[object] }
       $letzter = [pscustomobject]@{ Text = $Matches[1]; Unter = (New-Object System.Collections.Generic.List[string]) }
-      $abschnitte[$aktuell].Add($letzter); continue
+      $block.Abschnitte[$aktuell].Add($letzter); continue
     }
     if ($z.Trim() -ne '' -and $letzter) { $letzter.Text += ' ' + $z.Trim() }   # Fortsetzungszeile
   }
+  if ($bloecke.Count -eq 0) { throw "Kein Versionsabschnitt in $historyDatei gefunden" }
+
+  # Auswahl
+  $bis = $bloecke | Where-Object { $_.Version -eq $version } | Select-Object -Last 1
+  if (-not $bis) {
+    $bis = $bloecke[$bloecke.Count - 1]
+    Write-Host "Hinweis: kein Abschnitt fuer $version in History.cs - Release-Note aus Abschnitt $($bis.Version)" -ForegroundColor Yellow
+  }
+  $bisS = VersionsSchluessel $bis.Version
+  if ($abVersion -ne '') {
+    $abS = VersionsSchluessel $abVersion
+    $auswahl = @($bloecke | Where-Object { $s = VersionsSchluessel $_.Version; $s -ge $abS -and $s -le $bisS })
+  } else {
+    $auswahl = @($bis)
+  }
+  [array]::Reverse($auswahl)                                                  # neueste zuerst
 
   $nl = "`r`n"
-  $t = "Hallo Zusammen,$nl$nl" + "es gibt eine neue $ReleaseArt $Programm $version.$nl$nl" + "$version - $(Get-Date -Format 'dd.MM.yyyy')$nl"
-  foreach ($name in $abschnitte.Keys) {
-    $punkte = $abschnitte[$name]
-    if ($punkte.Count -eq 0) { continue }
-    $t += "$nl$name`:$nl[list]"
-    foreach ($p in $punkte) {
-      $t += "[*]" + $p.Text
-      if ($p.Unter.Count -gt 0) {
-        $t += "$nl  [list]" + (($p.Unter | ForEach-Object { "[*]$_" }) -join "$nl  ") + "[/list]"
+  $t = "Hallo Zusammen,$nl$nl" + "es gibt eine neue $ReleaseArt $Programm $version.$nl"
+  foreach ($b in $auswahl) {
+    $t += "$nl$($b.Kopf)$nl"
+    foreach ($name in $b.Abschnitte.Keys) {
+      $punkte = $b.Abschnitte[$name]
+      if ($punkte.Count -eq 0) { continue }
+      $t += "$nl$name`:$nl[list]"
+      foreach ($p in $punkte) {
+        $t += "[*]" + $p.Text
+        if ($p.Unter.Count -gt 0) {
+          $t += "$nl  [list]" + (($p.Unter | ForEach-Object { "[*]$_" }) -join "$nl  ") + "[/list]"
+        }
+        $t += $nl
       }
-      $t += $nl
+      $t += "[/list]$nl"
     }
-    $t += "[/list]$nl"
   }
   $t += "$nl[url]$($DownloadUrl.TrimEnd('/'))/$($Programm)_$version.zip[/url]$nl$nl$Signatur$nl"
   return $t
@@ -199,6 +227,16 @@ if ($Version -eq '') {
   if ($Version -eq '') { throw 'Version nicht gefunden (AssemblyInfo.cs) - bitte -Version angeben' }
 }
 Write-Host "$Programm Version $Version" -ForegroundColor Cyan
+
+# --- 8.1.2: nur Release-Note -----------------------------------------------
+if ($NurReleasenote) {
+  $rn = ErzeugeReleasenote (Join-Path $ProjektOrdner 'History.cs') $Version $AbVersion
+  $zielRn = if ($Probelauf) { $env:TEMP } else { $DownloadOrdner }
+  $rnDatei = Join-Path $zielRn "$($Programm)_$($Version)_Releasenote.txt"
+  Set-Content -LiteralPath $rnDatei -Value $rn -Encoding UTF8 -NoNewline
+  Write-Host "Release-Note: $rnDatei" -ForegroundColor Green
+  return
+}
 
 # --- 1. Build --------------------------------------------------------------
 if (-not $OhneBuild -and -not $Probelauf) {
@@ -303,7 +341,7 @@ else { Write-Host "Hinweis: keine Hilfe-PDF in $Programm\help (kommt aus ZusiMet
 $historyDatei = Join-Path $ProjektOrdner 'History.cs'
 $releasenote = $null
 if (Test-Path -LiteralPath $historyDatei) {
-  try { $releasenote = ErzeugeReleasenote $historyDatei $Version }
+  try { $releasenote = ErzeugeReleasenote $historyDatei $Version $AbVersion }
   catch { Write-Host "Release-Note konnte nicht erzeugt werden: $($_.Exception.Message)" -ForegroundColor Yellow }
 } else {
   Write-Host "History.cs nicht gefunden - keine Release-Note" -ForegroundColor Yellow
