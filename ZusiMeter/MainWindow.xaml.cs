@@ -25,7 +25,8 @@ namespace ZusiMeter
     {
       this.InitializeComponent();
       // V8.1.1: Versionsnummer in der Titelzeile
-      this.Title = $"{global::Sovoma.AsmInfo.Product} (Version {global::ZusiMeter.About.AboutDlg.KurzeVersion(typeof (MainWindow).Assembly)})";
+      string version = global::ZusiMeter.About.AboutDlg.KurzeVersion(typeof (MainWindow).Assembly);
+      this.Title = global::Sovoma.AsmInfo.Product + " (Version " + version + ")";
 
       // Baugruppe Tracking aus ZusiMeterGaugesLib an Tracking-Fenster und Streckenplan anbinden
       ZusiMeterGaugesLib.Interfaces.TrackingHost.Current = new ZusiMeterTrackingHost();
