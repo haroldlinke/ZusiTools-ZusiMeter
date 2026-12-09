@@ -112,6 +112,7 @@ namespace ZusiMeter
   //   "Layoutanzeige ohne Rahmen: Verstecke Verschiebe- und Schließenicon"
   // Neu:
   // - Menü Info: "Logdatei öffnen" und "Log-Ordner öffnen" (wie in ZusiStart)
+  // - Option "Fenstergröße automatisch an Layout anpassen" ist ab Werk eingeschaltet (z.B. für eine neu entpackte ZusiMeter.exe)
 
 }
 
