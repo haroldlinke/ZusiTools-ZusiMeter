@@ -44,7 +44,7 @@
     <!-- V8.1.0: Streckenplan aus ZusiStart (Routegraph2Lib), bringt ZusiBfpl.dll fuer die Dateidialoge mit -->
     <PackageReference Include="Routegraph2Lib" Version="8.0.3" />
     <PackageReference Include="ZusiFahrpultLib" Version="8.0.5" />
-    <PackageReference Include="ZusiMeterGaugesLib" Version="8.0.5" />
+    <PackageReference Include="ZusiMeterGaugesLib" Version="8.0.6" />
     <PackageReference Include="Zusisuplib" Version="8.0.1" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
   </ItemGroup>

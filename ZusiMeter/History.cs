@@ -174,4 +174,9 @@ namespace ZusiMeter
   // Korrektur:
   // - Digital-Zusammenbauten (z.B. Zugkraft digital) bekamen in Design A fälschlich das Rundinstrument-Aussehen.
 
+  // 8.1.11 - 10.12.2026
+  // Neu (ZusiMeterLib 8.1.11, ZusiMeterGaugesLib 8.0.6):
+  // - Design A "Führerstand" auch für die Baugruppen: PZB, LZB, ETCS, PZB/LZB(/ETCS), ZBS, Zugbeeinflussung A, Türen,
+  //   Sifa, Fahrsperre, Notbremssystem, Stromabnehmer, Fahrtrichtung, Tracking (flacher dunkler Rahmen, helle Schrift).
+
 }
