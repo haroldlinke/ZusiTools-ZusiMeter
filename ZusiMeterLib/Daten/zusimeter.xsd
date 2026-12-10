@@ -16,6 +16,24 @@
 			<xs:enumeration value="userimage"/>
 			<xs:enumeration value="color"/>
 			<xs:enumeration value="text"/>
+			<!-- 8.0.4: moderne Hintergruende -->
+			<xs:enumeration value="carbon"/>
+			<xs:enumeration value="nightblue"/>
+			<xs:enumeration value="brushedmetal"/>
+			<xs:enumeration value="desk"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<!-- 8.0.4: Design der Instrumente -->
+	<xs:simpleType name="st_design">
+		<xs:annotation>
+			<xs:documentation>Design der Instrumente (Standard = bisheriges Aussehen)</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Standard"/>
+			<xs:enumeration value="A"/>
+			<xs:enumeration value="B"/>
+			<xs:enumeration value="C"/>
 		</xs:restriction>
 	</xs:simpleType>
 
@@ -929,6 +947,7 @@
 			<xs:element name="Value" minOccurs="0" maxOccurs="1" type="xs:string"/>
 		</xs:sequence>
 		<xs:attribute name="mode" type="st_backgroundmode" use="required"/>
+		<xs:attribute name="design" type="st_design" use="optional"/> <!-- 8.0.4 -->
 	</xs:complexType>
 
 	<!-- Kopfzeile eines klappbaren Abschnitts (ZusiMeterLib 8.0.5) -->

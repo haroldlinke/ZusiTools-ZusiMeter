@@ -158,7 +158,12 @@ namespace ZusiMeter
   // - "Komponentennamen anzeigen" wird für Grafik- und Text-Layouts getrennt gemerkt. Bei Text-Layouts ist es
   //   ab Werk aus, weil das Etikett dort die niedrige Anzeige verdeckt.
 
+  // 8.1.9 - 10.12.2026
+  // Neu (ZusiMeterLib 8.1.9, ZusiMeterGaugesLib 8.0.4):
+  // - Design der Instrumente pro Layout wählbar: im Layout-Editor unter den Layout-Einstellungen "Design" =
+  //   Standard (bisheriges Aussehen) oder A "Führerstand" (flach und dunkel, farbiger Wertebogen, Digitalwert in der Mitte).
+  //   Design A gilt zunächst für die Rundinstrumente; weitere Instrumente und die Designs B und C folgen.
+  // - Neue Hintergründe: Anthrazit Karbon, Nachtblau Verlauf, Gebürstetes Metall, Pult hellgrau
+  //   (Hintergrund einstellen > Textur verwenden > Auswahlliste).
+
 }
-
-
-

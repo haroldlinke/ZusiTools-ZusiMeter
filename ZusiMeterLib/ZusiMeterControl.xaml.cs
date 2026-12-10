@@ -1997,7 +1997,11 @@ namespace ZusiMeter
         if (x != null)
           this._background.Initialize(x);
         else
+        {
           this._background.BackgroundMode = XElementEx.GetAttrValue(e.Layout, (XName)"displayMode", "").ToLower() == "text" ? BackgroundMode.Text : BackgroundMode.Burlwood;
+          this._background.Design = ZusiMeterGaugesLib.Enumerations.GaugeDesign.Standard; // ZusiMeterLib 8.1.9
+        }
+        DesignManager.SetDesign(this.layoutGrid, this._background.Design); // ZusiMeterLib 8.1.9: Design der Instrumente
         if (this._background.BackgroundMode == BackgroundMode.Text)
         {
           this._colWidth = 75.0;

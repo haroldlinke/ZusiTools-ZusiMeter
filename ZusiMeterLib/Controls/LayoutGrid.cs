@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
@@ -23,6 +24,8 @@ using ZusiMeterGaugesLib.Controls;
 using ZusiMeterGaugesLib.Gauges;
 using ZusiMeterGaugesLib.GaugeTemplates;
 using ZusiMeterGaugesLib.Interfaces;
+using ZusiMeterGaugesLib.Enumerations;
+using ZusiMeterGaugesLib.Managers;
 using ZusiMeter.Classes;
 using ZusiMeter.Data;
 using ZusiMeter.Extensions;
@@ -106,6 +109,9 @@ namespace ZusiMeter.Controls
       this.MouseLeftButtonDown += (MouseButtonEventHandler) ((s, e) => this.AuswahlLeeren());
       this._background.BackgroundChanged += (EventHandler) ((s, e) => DataManager.Instance.IsLayoutDirty = true);
       this._background.BackgroundModeChanged += new EventHandler(this.OnBackgroundModeChanged);
+      // ZusiMeterLib 8.1.9: Design der Instrumente vererbt sich vom Raster an alle Instrumente
+      this._background.DesignChanged += (EventHandler) ((s, e) => DataManager.Instance.IsLayoutDirty = true);
+      BindingOperations.SetBinding((DependencyObject) this, DesignManager.DesignProperty, (BindingBase) new Binding("Design") { Source = (object) this._background, Mode = BindingMode.OneWay });
       this.AddHandler(GaugeHelper.SelectedGaugeChangedEvent, (Delegate) new RoutedEventHandler(this.OnSelectedGaugeChangedEvent));
       this.LayoutUpdated += (EventHandler) ((s, e) =>
       {
@@ -1112,7 +1118,10 @@ namespace ZusiMeter.Controls
       if (xelement != null)
         this._background.Initialize(xelement);
       else
+      {
         this._background.BackgroundMode = XElementEx.GetAttrValue(e.Layout, (XName) "displayMode", "").ToLower() == "text" ? (BackgroundMode) 3 : (BackgroundMode) 0;
+        this._background.Design = GaugeDesign.Standard; // ZusiMeterLib 8.1.9
+      }
       if (this._background.BackgroundMode == (BackgroundMode)3)
       {
         this._colWidth = 75;
