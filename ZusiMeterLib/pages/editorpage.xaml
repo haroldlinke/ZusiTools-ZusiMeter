@@ -284,6 +284,10 @@
       </DockPanel>
       <Border Grid.Row="2" Background="AliceBlue">
         <DockPanel Margin="6">
+          <CheckBox x:Name="chkKomponentenNamen" DockPanel.Dock="Top" Margin="3,0,3,6"
+                    Content="Komponentennamen anzeigen"
+                    ToolTip="Zeigt auf jedem Element den Namen an, unter dem es in der Werkzeugleiste steht"
+                    IsChecked="{Binding NamenAnzeigen, ElementName=placeholder, Mode=TwoWay}"/>
           <Label DockPanel.Dock="Top" Content="Zoom-Faktor des Fensters"/>
           <DockPanel Dock="Top" Margin="3,0">
             <TextBlock DockPanel.Dock="Left" Text="1x"/>
