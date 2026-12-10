@@ -166,4 +166,12 @@ namespace ZusiMeter
   // - Neue Hintergründe: Anthrazit Karbon, Nachtblau Verlauf, Gebürstetes Metall, Pult hellgrau
   //   (Hintergrund einstellen > Textur verwenden > Auswahlliste).
 
+  // 8.1.10 - 10.12.2026
+  // Neu (ZusiMeterLib 8.1.10, ZusiMeterGaugesLib 8.0.5):
+  // - Design A "Führerstand" jetzt auch für Balkenanzeigen (waagerecht/senkrecht, Tacho), Digitalanzeigen,
+  //   Meldeleuchten (eckig, rund, EL, mehrfarbig), LED, Taster, Dreh- und Schiebeschalter, Uhr (analog und digital),
+  //   Bremsmanometer und Fahrschalter.
+  // Korrektur:
+  // - Digital-Zusammenbauten (z.B. Zugkraft digital) bekamen in Design A fälschlich das Rundinstrument-Aussehen.
+
 }
