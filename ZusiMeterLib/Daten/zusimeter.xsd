@@ -934,7 +934,7 @@
 	<!-- Kopfzeile eines klappbaren Abschnitts (ZusiMeterLib 8.0.5) -->
 	<xs:complexType name="ct_abschnitt">
 		<xs:annotation>
-			<xs:documentation>Kopfzeile eines klappbaren Abschnitts. Der Abschnitt umfasst die Rasterzeilen direkt darunter.</xs:documentation>
+			<xs:documentation>Kopfzeile eines klappbaren Abschnitts. Der Abschnitt umfasst die Rasterzeilen direkt darunter, in den Spalten der Kopfzeile (col bis col+sizeX-1).</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="ct_gauge_base">

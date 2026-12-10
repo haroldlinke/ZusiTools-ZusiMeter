@@ -1,11 +1,9 @@
-﻿// Decompiled with JetBrains decompiler
-// Type: ZusiMeter.Miscellaneous.WindowPosition
-// Assembly: ZusiMeter, Version=3.13.0.2, Culture=neutral, PublicKeyToken=null
-// MVID: 7FD5A0AE-3235-40D4-8590-30227303A956
-// Assembly location: D:\data\Development\ZUSI-Tools\ZusiMeter (3)\ZusiMeter.exe
+﻿// WindowPosition2.cs - V8.1.3 (2026-12-09): Position und Groesse der Fenster (MainWindow, TrackingWindow) stehen jetzt in den
+// JSON-Einstellungen von ZusiMeter (%LOCALAPPDATA%\ZusiMeter\ZusiMeter.json, Abschnitt "Fenster") statt in <Zusi-Temp>\ZusiMeter\window.ini.
+// Die window.ini wird beim ersten Start einmal uebernommen (EinstellungenUebernehmen).
+// Urspruenglich: Decompiled with JetBrains decompiler, Type: ZusiMeter.Miscellaneous.WindowPosition, Assembly: ZusiMeter 3.13.0.2
 
 using log4net;
-using Sovoma;
 using System;
 using System.IO;
 
@@ -14,145 +12,77 @@ namespace ZusiMeter.Miscellaneous
 {
   internal class WindowPosition2
   {
-    private static readonly ILog _log = LogManager.GetLogger(typeof (WindowPosition2)); // V8.1.0: WindowPosition liegt jetzt (internal) in ZusiMeterLib
-    private string _section = "ZusiMeter";
-    private readonly string _iniFilePath;
-    private readonly IniFile _iniFile;
-    private double _left = (double) int.MinValue;
-    private double _top = (double) int.MinValue;
-    private double _width = (double)int.MinValue;
-    private double _height = (double)int.MinValue;
-    private bool _topmost;
-
-    private double Left_impl
-    {
-      get => this._left;
-      set
-      {
-        if (this._left == value)
-          return;
-        this._left = value;
-        this._iniFile.Write("Left", _section, string.Format("{0}", (object) this._left));
-      }
-    }
-
-    private double Top_impl
-    {
-      get => this._top;
-      set
-      {
-        if (this._top == value)
-          return;
-        this._top = value;
-        this._iniFile.Write("Top", _section, string.Format("{0}", (object) this._top));
-      }
-    }
-
-    private double Width_impl
-    {
-      get => this._width;
-      set
-      {
-        if (this._width == value)
-          return;
-        this._width = value;
-        this._iniFile.Write("Width", _section, string.Format("{0}", (object)this._width));
-      }
-    }
-
-    private double Height_impl
-    {
-      get => this._height;
-      set
-      {
-        if (this._height == value)
-          return;
-        this._height = value;
-        this._iniFile.Write("Height", _section, string.Format("{0}", (object)this._height));
-      }
-    }
-
-    private bool Topmost_impl
-    {
-      get => this._topmost;
-      set
-      {
-        if (this._topmost == value)
-          return;
-        this._topmost = value;
-        this._iniFile.Write("Topmost", _section, string.Format("{0}", (object) this._topmost));
-      }
-    }
+    private static readonly ILog _log = LogManager.GetLogger(typeof (WindowPosition2));
+    private readonly string _section;
 
     public WindowPosition2(string section)
     {
-      //this._iniFilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ZusiMeter\\window.ini");
-      this._iniFilePath = FileHelper.GetTempFilePath("ZusiMeter\\window.ini");
-      WindowPosition2._log.Debug((object) string.Format("ini file path: {0} ({1})", (object) this._iniFilePath, (object) File.Exists(this._iniFilePath)));
-      this._iniFile = new IniFile(this._iniFilePath);
       _section = section;
     }
 
-    public void Initialize()
+    /// <summary>
+    /// V8.1.3: Beim ersten Start mit JSON-Einstellungen die bisherige window.ini aus dem Zusi-Temp-Ordner uebernehmen
+    /// (die window.ini unter %LOCALAPPDATA%\ZusiMeter uebernimmt ZusiMeterLib selbst).
+    /// </summary>
+    public static void EinstellungenUebernehmen()
     {
       try
       {
-        if (File.Exists(this._iniFilePath))
+        ZusiMeterEinstellungen e = ZusiMeterEinstellungen.Aktuell;
+        if (!ZusiMeterEinstellungen.NeuAngelegt)
+          return;
+        string ini = FileHelper.GetTempFilePath(@"ZusiMeter\window.ini");
+        // In der Temp-window.ini stehen MainWindow und TrackingWindow; ein dort ebenfalls vorhandener Abschnitt "ZusiMeter"
+        // ist neuer als der aus %LOCALAPPDATA% nur, wenn es den dort nicht gab - FensterAusIniUebernehmen ueberschreibt nichts.
+        if (e.FensterAusIniUebernehmen(ini))
         {
-          double.TryParse(this._iniFile.Read("Left", _section), out this._left);
-          double.TryParse(this._iniFile.Read("Top", _section), out this._top);
-          double.TryParse(this._iniFile.Read("Width", _section), out this._width);
-          double.TryParse(this._iniFile.Read("Height", _section), out this._height);
-          bool.TryParse(this._iniFile.Read("Topmost", _section), out this._topmost);
-          
-          WindowPosition2._log.Debug((object) string.Format("got data from ini file: section: {3}, left {0}, top: {1}, topmost: {2}", (object) this._left, (object) this._top, (object) this._topmost, _section));
+          e.Uebernommen = (e.Uebernommen ?? DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ":") + ", " + ini;
+          e.Save();
+          _log.Info("Fensterpositionen uebernommen aus " + ini);
         }
-        else
-          WindowPosition2._log.Debug((object) "ini file doesn't exists");
       }
       catch (Exception ex)
       {
-        WindowPosition2._log.Error((object) ex.ToString());
-        this._left = this._top = (double) int.MinValue;
-        this._topmost = false;
+        _log.Error("Fensterpositionen nicht uebernommen: " + ex.Message);
       }
     }
 
-    private bool IsValid_impl()
+    private FensterPosition Position => ZusiMeterEinstellungen.Aktuell.FensterLesen(_section);
+
+    public void Initialize()
     {
-      return this._left > (double) int.MinValue && this._top > (double) int.MinValue;
     }
 
-    public bool IsValid => IsValid_impl();
+    public bool IsValid => Position.IsValid;
 
     public double Left
     {
-      get => Left_impl;
-      set => Left_impl = value;
+      get => Position.Left ?? int.MinValue;
+      set { if (double.IsFinite(value) && Position.Left != value) { Position.Left = value; ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern(); } }
     }
 
     public double Top
     {
-      get => Top_impl;
-      set => Top_impl = value;
+      get => Position.Top ?? int.MinValue;
+      set { if (double.IsFinite(value) && Position.Top != value) { Position.Top = value; ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern(); } }
     }
 
     public double Width
     {
-      get => Width_impl;
-      set => Width_impl = value;
+      get => Position.Width ?? int.MinValue;
+      set { if (double.IsFinite(value) && Position.Width != value) { Position.Width = value; ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern(); } }
     }
-    
+
     public double Height
     {
-      get => Height_impl;
-      set => Height_impl = value;
+      get => Position.Height ?? int.MinValue;
+      set { if (double.IsFinite(value) && Position.Height != value) { Position.Height = value; ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern(); } }
     }
-    
+
     public bool Topmost
     {
-      get => Topmost_impl;
-      set => Topmost_impl = value;
+      get => Position.Topmost;
+      set { if (Position.Topmost != value) { Position.Topmost = value; ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern(); } }
     }
   }
 }

@@ -30,6 +30,8 @@ namespace ZusiMeter
 
       // V8.1.2: ZusiMeterLib an die App anbinden (Tracking-Fenster ueber das Symbol "T" in der Statusleiste)
       ZusiMeterHost.Current = new ZusiMeterAppHost();
+      // V8.1.3: Einstellungen in %LOCALAPPDATA%\ZusiMeter\ZusiMeter.json; beim ersten Start die alte window.ini aus dem Zusi-Temp-Ordner uebernehmen
+      WindowPosition2.EinstellungenUebernehmen();
       // Baugruppe Tracking aus ZusiMeterGaugesLib an Tracking-Fenster und Streckenplan anbinden
       ZusiMeterGaugesLib.Interfaces.TrackingHost.Current = new ZusiMeterTrackingHost();
       // V8.1.0: Streckenplan (Routegraph2Lib, gemeinsam mit ZusiStart) an ZusiMeter anbinden

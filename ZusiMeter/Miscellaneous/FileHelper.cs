@@ -15,7 +15,7 @@ namespace ZusiMeter.Miscellaneous
       string tempfilenamepath="";
       if (string.IsNullOrEmpty(Zusi.DataPath[2]))
       {
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), filename);
+        tempfilenamepath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), filename); // V8.1.3: Ergebnis wurde nicht zugewiesen
       }
       else
       {

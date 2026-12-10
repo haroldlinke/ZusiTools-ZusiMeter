@@ -1222,33 +1222,13 @@ namespace ZusiMeter
       return false;
     }
 
-    // ZusiMeterLib 8.0.9: Die Einstellungen liegen je Programmversion in einem eigenen Ordner (user.config).
-    // Ohne Uebernahme waren nach einem Update alle Optionen weg, z.B. "Fenstergroesse automatisch an Layout anpassen".
-    private static void EinstellungenDerVorversionUebernehmen()
-    {
-      try
-      {
-        if (Settings.Default.EinstellungenUebernommen)
-          return;
-        Settings.Default.Upgrade();
-        Settings.Default.EinstellungenUebernommen = true;
-        Settings.Default.Save();
-        ZusiMeterControl._log.Info("ZusiMeter: Einstellungen der Vorversion uebernommen");
-      }
-      catch (Exception ex)
-      {
-        ZusiMeterControl._log.Error("ZusiMeter: Einstellungen der Vorversion uebernehmen: " + ex.Message);
-      }
-    }
-
     private void ReadOptions()
     {
-      EinstellungenDerVorversionUebernehmen(); // ZusiMeterLib 8.0.9
       this.Host = Settings.Default.HostOrIP;
       this.Port = Settings.Default.Port;
       this.PrivateLayoutFolder = Settings.Default.PrivateLayoutFolder;
 
-      if (string.IsNullOrEmpty(this.PrivateLayoutFolder))
+      if (string.IsNullOrEmpty(this.PrivateLayoutFolder) || !Directory.Exists(this.PrivateLayoutFolder)) // ZusiMeterLib 8.1.0
       {
         this.PrivateLayoutFolder = GetZusiMeterLayoutFileDir();
       }
@@ -1256,7 +1236,8 @@ namespace ZusiMeter
 
 
       this.ExampleLayoutFolder = Settings.Default.ExampleLayoutFolder;
-      if (string.IsNullOrEmpty(this.ExampleLayoutFolder))
+      // ZusiMeterLib 8.1.0: die Einstellungen gelten fuer jeden Programmordner - einen nicht (mehr) vorhandenen Ordner nicht verwenden
+      if (string.IsNullOrEmpty(this.ExampleLayoutFolder) || !Directory.Exists(this.ExampleLayoutFolder))
       {
         this.ExampleLayoutFolder = GetZusiMeterExampleFileDir();
       }
@@ -1357,11 +1338,32 @@ namespace ZusiMeter
     {
       if (!this._initialized)
         return;
-      Settings.Default.ExampleLayoutFolder = ExampleLayoutFolder;
+      // ZusiMeterLib 8.1.0: die Beispiellayouts der Anwendung nicht mit festem Pfad speichern (leer = Vorgabe),
+      // sonst zeigt eine ZusiMeter.exe an anderem Ort auf die Beispiele der alten
+      Settings.Default.ExampleLayoutFolder = IstStandardBeispielOrdner(ExampleLayoutFolder) ? "" : ExampleLayoutFolder;
       Settings.Default.Save();
       _currentexamplelayoutfolder = ExampleLayoutFolder;
     }
 
+
+    // ZusiMeterLib 8.1.0
+    private static bool IstStandardBeispielOrdner(string ordner)
+    {
+      if (string.IsNullOrEmpty(ordner))
+        return true;
+      try
+      {
+        string voll = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ordner));
+        string standard = Path.TrimEndingDirectorySeparator(Path.GetFullPath(ZusiMeterHost.Datei("ZusiMeterLayouts")));
+        string exe = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName) ?? "";
+        string zusiStart = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.Combine(exe, "ZusiMeter", "ZusiMeterLayouts")));
+        return string.Equals(voll, standard, StringComparison.OrdinalIgnoreCase) || string.Equals(voll, zusiStart, StringComparison.OrdinalIgnoreCase);
+      }
+      catch
+      {
+        return false;
+      }
+    }
 
     private static void OnTopChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -2073,28 +2075,40 @@ namespace ZusiMeter
     }
 
     /// <summary>
-    /// Setzt die Rasterzeilen eingeklappter Abschnitte auf Hoehe 0 und versteckt die Anzeigen,
-    /// die in diesen Zeilen beginnen. Alles darunter rueckt nach oben.
+    /// ZusiMeterLib 8.1.1: Ein eingeklappter Abschnitt versteckt nur die Anzeigen, die in seinen Zeilen
+    /// und innerhalb seiner Breite (Spalten der Kopfzeile) beginnen. So lassen sich nebeneinander liegende
+    /// Abschnitte unabhaengig einklappen. Eine Rasterzeile bekommt die Hoehe 0 (alles darunter rueckt nach oben),
+    /// wenn in ihr jede Spalte entweder zu einem eingeklappten Abschnitt gehoert oder leer ist und zu keinem
+    /// aufgeklappten Abschnitt gehoert. Ein Abschnitt ueber die volle Layoutbreite wirkt also wie bisher.
     /// </summary>
     private void AbschnitteAnwenden()
     {
       try
       {
-        HashSet<int> verstecktZeilen = new HashSet<int>();
+        int zeilen = this.layoutGrid.RowDefinitions.Count;
+        int spalten = this.layoutGrid.ColumnDefinitions.Count;
+        bool[,] eingeklappt = new bool[zeilen, spalten];
+        bool[,] aufgeklappt = new bool[zeilen, spalten];
         // Reihenfolge von oben nach unten, damit ein Abschnitt in einem eingeklappten Abschnitt mit verschwindet
-        foreach (global::ZusiMeter.Controls.AbschnittControl abschnitt in this.layoutGrid.Children.OfType<global::ZusiMeter.Controls.AbschnittControl>().OrderBy(a => Grid.GetRow(a)))
+        foreach (global::ZusiMeter.Controls.AbschnittControl abschnitt in this.layoutGrid.Children.OfType<global::ZusiMeter.Controls.AbschnittControl>().OrderBy(a => Grid.GetRow(a)).ThenBy(a => Grid.GetColumn(a)))
         {
           int kopf = Grid.GetRow(abschnitt);
-          if (!abschnitt.Eingeklappt || verstecktZeilen.Contains(kopf))
-            continue;
-          for (int r = kopf + 1; r <= kopf + abschnitt.Zeilen; ++r)
-            verstecktZeilen.Add(r);
+          int links = Grid.GetColumn(abschnitt);
+          if (kopf < zeilen && links < spalten && eingeklappt[kopf, links])
+            continue; // liegt selbst in einem eingeklappten Abschnitt
+          bool[,] ziel = abschnitt.Eingeklappt ? eingeklappt : aufgeklappt;
+          int rechts = Math.Min(spalten, links + Math.Max(1, Grid.GetColumnSpan(abschnitt)));
+          for (int r = kopf + 1; r <= kopf + abschnitt.Zeilen && r < zeilen; ++r)
+            for (int c = links; c < rechts; ++c)
+              ziel[r, c] = true;
         }
-        for (int r = 0; r < this.layoutGrid.RowDefinitions.Count; ++r)
-          this.layoutGrid.RowDefinitions[r].Height = new GridLength(verstecktZeilen.Contains(r) ? 0.0 : this._rowHeight);
+        // Anzeigen verstecken, die in einem eingeklappten Bereich beginnen; belegte Felder der sichtbaren merken
+        bool[,] belegt = new bool[zeilen, spalten];
         foreach (UIElement element in this.layoutGrid.Children)
         {
-          bool verstecken = verstecktZeilen.Contains(Grid.GetRow(element));
+          int oben = Grid.GetRow(element);
+          int links = Grid.GetColumn(element);
+          bool verstecken = oben < zeilen && links < spalten && eingeklappt[oben, links];
           bool vonUnsVersteckt = (bool)element.GetValue(VonAbschnittVerstecktProperty);
           if (verstecken && !vonUnsVersteckt && element.Visibility == Visibility.Visible)
           {
@@ -2106,6 +2120,31 @@ namespace ZusiMeter
             element.Visibility = Visibility.Visible;
             element.ClearValue(VonAbschnittVerstecktProperty);
           }
+          if (element.Visibility != Visibility.Visible)
+            continue;
+          int unten = Math.Min(zeilen, oben + Math.Max(1, Grid.GetRowSpan(element)));
+          int rechts = Math.Min(spalten, links + Math.Max(1, Grid.GetColumnSpan(element)));
+          for (int r = oben; r < unten; ++r)
+            for (int c = links; c < rechts; ++c)
+              belegt[r, c] = true;
+        }
+        for (int r = 0; r < zeilen; ++r)
+        {
+          bool weg = false;
+          for (int c = 0; c < spalten; ++c)
+          {
+            if (eingeklappt[r, c])
+            {
+              weg = true;
+              continue;
+            }
+            if (aufgeklappt[r, c] || belegt[r, c])
+            {
+              weg = false;
+              break;
+            }
+          }
+          this.layoutGrid.RowDefinitions[r].Height = new GridLength(weg ? 0.0 : this._rowHeight);
         }
       }
       catch (Exception ex)
@@ -2269,13 +2308,13 @@ namespace ZusiMeter
     // Konfigurator functions
     private void ZusiMeterControl_DefaultDialBackgroundSettingsChanged(object sender, RoutedEventArgs e)
     {
-      Settings.Default["DefaultDialBackground"] = (object)BackgroundSettings.DefaultDialBackground;
+      Settings.Default.DefaultDialBackground = BackgroundSettings.DefaultDialBackground; // ZusiMeterLib 8.1.0: JSON-Einstellungen
       Settings.Default.Save();
     }
 
     private void ZusiMeterControl_DefaultTextBackgroundSettingsChanged(object sender, RoutedEventArgs e)
     {
-      Settings.Default["DefaultTextBackground"] = (object)BackgroundSettings.DefaultTextBackground;
+      Settings.Default.DefaultTextBackground = BackgroundSettings.DefaultTextBackground; // ZusiMeterLib 8.1.0: JSON-Einstellungen
       Settings.Default.Save();
     }
 
