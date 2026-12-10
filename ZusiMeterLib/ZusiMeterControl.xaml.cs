@@ -780,11 +780,14 @@ namespace ZusiMeter
     {
       try
       {
-        if (!this.AppModus || this._ohneRand || !ZusiMeterHost.Current.FensterAnpassbar || !IsOptionSet(OptionFensterAnLayout))
+        //if (!this.AppModus || this._ohneRand || !ZusiMeterHost.Current.FensterAnpassbar || !IsOptionSet(OptionFensterAnLayout)) // ZusiMeterLib 8.1.7
+        if (!this.AppModus || this._ohneRand || !IsOptionSet(OptionFensterAnLayout)) // ZusiMeterLib 8.1.7
           return;
         Window fenster = Window.GetWindow(this);
         if (fenster == null || fenster.WindowState != WindowState.Normal)
           return;
+        if (!ZusiMeterHost.Current.FensterAnpassbarFuer(fenster)) // ZusiMeterLib 8.1.7: die Anwendung entscheidet je Fenster
+          return; // ZusiMeterLib 8.1.7
         if (this._fenstergroesseVorAnpassung == null)
           this._fenstergroesseVorAnpassung = new Size(fenster.ActualWidth, fenster.ActualHeight);
         // ZusiMeterLib 8.0.9: Mindestgroesse der Anwendung (fuer Layoutauswahl und Editor, z.B. 400x300 in ZusiMeter.exe)
