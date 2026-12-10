@@ -134,6 +134,13 @@ namespace ZusiMeter
   //   Eine Kopfzeile über die volle Layoutbreite wirkt wie bisher.
   // - Editor: Der blau markierte Bereich eines Abschnitts reicht nur noch über die Breite der Kopfzeile.
 
+  // 8.1.5 - 10.12.2026
+  // Neu im Layout-Editor (ZusiMeterLib 8.1.2):
+  // - Wird die Kopfzeile eines Abschnitts verschoben, wandern alle Elemente im Abschnitt mit.
+  // - Mehrfachauswahl: Strg+Klick wählt Elemente aus oder ab (orange umrandet). Zieht man eines davon,
+  //   werden alle ausgewählten Elemente gemeinsam verschoben. Klick auf eine freie Stelle hebt die Auswahl auf.
+  // - Abschnitt vergrößern/verkleinern: am unteren Rand des blauen Bereichs (Mauszeiger ↕) mit der Maus ziehen.
+
 }
 
 

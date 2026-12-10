@@ -45,6 +45,7 @@ Ein Abschnitt ist eine Kopfzeile im Layout, die die Rasterzeilen direkt darunter
 - Anzeige-Modus: Klick auf die Kopfzeile klappt ein oder aus. Die Anzeigen, die im Bereich des Abschnitts beginnen, werden versteckt. Eine Rasterzeile bekommt die Höhe 0 (alles darunter rückt nach oben), wenn jede ihrer Spalten zu einem eingeklappten Abschnitt gehört oder leer ist und zu keinem aufgeklappten Abschnitt gehört. Mit „Fenster an Layout anpassen“ schrumpft das Fenster mit.
 - `Eingeklappt` ist nur der Anfangszustand. Danach gilt der zuletzt gewählte Zustand pro Layoutdatei und Abschnitt aus `%LOCALAPPDATA%\zusimeter\abschnitte.txt`.
 - Editor: Werkzeugleiste „Abschnitte (ein-/ausklappbar)“ in mehreren Breiten. Der Bereich eines Abschnitts (Zeilen darunter, Breite der Kopfzeile) ist blau markiert, Anzeigen, die nur teilweise im Abschnitt liegen, rot.
+- Editor ab 8.1.2: Wer eine Abschnitts-Kopfzeile verschiebt, verschiebt alle Elemente mit, die im Bereich des Abschnitts beginnen. Strg+Klick wählt mehrere Elemente aus (orange umrandet), die sich dann gemeinsam verschieben lassen; Klick auf eine freie Stelle oder ein nicht ausgewähltes Element hebt die Auswahl auf. Am unteren Rand des blauen Bereichs (Mauszeiger ↕) lässt sich der Abschnitt mit der Maus vergrößern oder verkleinern.
 - Abschnitte kennt nur ZusiMeterLib (`AbschnittControl`, `AbschnittTemplate`, `LayoutTemplateFactory`). ZusiMeterGaugesLib bleibt unverändert. Ältere ZusiMeter-Versionen können Layouts mit Abschnitten nicht laden, weil ihr `zusimeter.xsd` das Element nicht kennt.
 
 ## Paket bauen

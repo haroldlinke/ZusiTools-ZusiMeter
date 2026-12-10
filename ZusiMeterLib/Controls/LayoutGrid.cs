@@ -10,6 +10,7 @@ using Sovoma.WPF;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
@@ -88,6 +89,13 @@ namespace ZusiMeter.Controls
       this.DragOver += new DragEventHandler(this.GaugePlaceholder_DragOver);
       this.DragLeave += new DragEventHandler(this.GaugePlaceholder_DragLeave);
       this.Drop += new DragEventHandler(this.GaugePlaceholder_Drop);
+      // ZusiMeterLib 8.1.2: Abschnitt am unteren Rand mit der Maus vergroessern/verkleinern
+      this.PreviewMouseLeftButtonDown += new MouseButtonEventHandler(this.Abschnittsrand_MouseDown);
+      this.PreviewMouseMove += new MouseEventHandler(this.Abschnittsrand_MouseMove);
+      this.PreviewMouseLeftButtonUp += new MouseButtonEventHandler(this.Abschnittsrand_MouseUp);
+      this.LostMouseCapture += (MouseEventHandler) ((s, e) => this._randZiehen = (AbschnittControl) null);
+      // ZusiMeterLib 8.1.2: Klick auf eine freie Stelle hebt die Mehrfachauswahl auf
+      this.MouseLeftButtonDown += (MouseButtonEventHandler) ((s, e) => this.AuswahlLeeren());
       this._background.BackgroundChanged += (EventHandler) ((s, e) => DataManager.Instance.IsLayoutDirty = true);
       this._background.BackgroundModeChanged += new EventHandler(this.OnBackgroundModeChanged);
       this.AddHandler(GaugeHelper.SelectedGaugeChangedEvent, (Delegate) new RoutedEventHandler(this.OnSelectedGaugeChangedEvent));
@@ -143,6 +151,7 @@ namespace ZusiMeter.Controls
           GaugeHelper.GetAdorner((DependencyObject) child)?.Dispose();
       }
       this.Children.Clear();
+      this._auswahl.Clear(); // ZusiMeterLib 8.1.2
       this._fieldStates.Reset();
       this.ColumnDefinitions.Clear();
       this.RowDefinitions.Clear();
@@ -177,6 +186,7 @@ namespace ZusiMeter.Controls
         this.OnSelectedGaugeChanged((IGaugeControl) null);
       }
       this.Children.Remove(gauge);
+      this._auswahl.Remove(gauge); // ZusiMeterLib 8.1.2
       GaugeHelper.GetAdorner((DependencyObject) gauge)?.Dispose();
       DataManager.Instance.IsLayoutDirty = true;
       IGaugeTemplate gaugeTemplate = GaugeTemplateBase.GetGaugeTemplate((DependencyObject) gauge);
@@ -280,6 +290,15 @@ namespace ZusiMeter.Controls
         this._adorner.Dispose();
         this._adorner = (HoverAdorner) null;
       }
+      if (e.Data.GetData(typeof (LayoutGrid.Gruppe)) is LayoutGrid.Gruppe gruppe) // ZusiMeterLib 8.1.2
+      {
+        this.GruppeZiel(gruppe, e.GetPosition((IInputElement) this), out int dr, out int dc);
+        gruppe.Abgelegt = this.GruppePasst(gruppe, dr, dc);
+        gruppe.DeltaZeile = dr;
+        gruppe.DeltaSpalte = dc;
+        e.Handled = true;
+        return;
+      }
       IGaugeTemplate gt = e.Data.GetData(typeof (IGaugeTemplate)) as IGaugeTemplate;
 
       IGaugeControl ctrl = (IGaugeControl) null;
@@ -315,6 +334,19 @@ namespace ZusiMeter.Controls
       e.Handled = true;
       if (this._adorner == null)
         this._adorner = new HoverAdorner((UIElement) this);
+      if (e.Data.GetData(typeof (LayoutGrid.Gruppe)) is LayoutGrid.Gruppe gruppe) // ZusiMeterLib 8.1.2: mehrere Elemente
+      {
+        this.GruppeZiel(gruppe, e.GetPosition((IInputElement) this), out int dr, out int dc);
+        if (this.GruppePasst(gruppe, dr, dc))
+        {
+          this._adorner.Shape = ShapeType.Rect;
+          this._adorner.HoverRect = new Rect((double) ((gruppe.Links + dc) * this._colWidth), (double) ((gruppe.Oben + dr) * this._rowHeight), (double) ((gruppe.Rechts - gruppe.Links) * this._colWidth), (double) ((gruppe.Unten - gruppe.Oben) * this._rowHeight));
+          e.Effects = DragDropEffects.Move;
+        }
+        else
+          this._adorner.HoverRect = Rect.Empty;
+        return;
+      }
 
       IGaugeTemplate d = null; //**HLI
 
@@ -570,6 +602,19 @@ namespace ZusiMeter.Controls
     private void Gauge_MouseLeftButtonDown(object sender, MouseEventArgs e)
     {
       this._mousePos = e.GetPosition((IInputElement) this);
+      if (sender is UIElement element) // ZusiMeterLib 8.1.2: Mehrfachauswahl mit Strg+Klick
+      {
+        if ((Keyboard.Modifiers & ModifierKeys.Control) != ModifierKeys.None)
+        {
+          if (this._auswahl.Count == 0 && this.SelectedGauge is UIElement bisher && bisher != element && this.Children.Contains(bisher))
+            this._auswahl.Add(bisher);
+          if (!this._auswahl.Remove(element))
+            this._auswahl.Add(element);
+          this._abschnittAdorner?.InvalidateVisual();
+        }
+        else if (!this._auswahl.Contains(element))
+          this.AuswahlLeeren();
+      }
       if (sender is IGaugeControl && sender is UIElement uiElement)
       {
         // ISSUE: explicit non-virtual call
@@ -586,6 +631,8 @@ namespace ZusiMeter.Controls
       double num1 = position.X - this._mousePos.X;
       double num2 = position.Y - this._mousePos.Y;
       if (Math.Sqrt(num1 * num1 + num2 * num2) < 4.0 || !(sender is IGaugeControl data))
+        return;
+      if (this.GruppeZiehen((UIElement) sender)) // ZusiMeterLib 8.1.2: Abschnitt mit Inhalt oder Mehrfachauswahl
         return;
       this.RemoveGauge((UIElement) sender, true);
       int num3 = (int) DragDrop.DoDragDrop((DependencyObject) this, (object) new DataObject(typeof (IGaugeControl), (object) data), DragDropEffects.Copy);
@@ -682,8 +729,12 @@ namespace ZusiMeter.Controls
         return f;
       }
 
+      private static readonly Pen _auswahlRand = AbschnittAdorner.Eingefroren(new Pen((Brush) Brushes.Orange, 3.0));
+
       protected override void OnRender(DrawingContext dc)
       {
+        foreach (UIElement element in this._grid._auswahl) // ZusiMeterLib 8.1.2: Mehrfachauswahl
+          dc.DrawRectangle((Brush) null, AbschnittAdorner._auswahlRand, new Rect((double) (Grid.GetColumn(element) * this._grid._colWidth), (double) (Grid.GetRow(element) * this._grid._rowHeight), (double) (Math.Max(1, Grid.GetColumnSpan(element)) * this._grid._colWidth), (double) (Math.Max(1, Grid.GetRowSpan(element)) * this._grid._rowHeight)));
         List<UIElement> anzeigen = new List<UIElement>();
         List<AbschnittControl> abschnitte = new List<AbschnittControl>();
         foreach (UIElement child in this._grid.Children)
@@ -716,6 +767,205 @@ namespace ZusiMeter.Controls
           }
         }
       }
+    }
+
+    // ZusiMeterLib 8.1.2: Mehrfachauswahl, Gruppen verschieben, Abschnitt per Maus vergroessern ------------------
+
+    private readonly List<UIElement> _auswahl = new List<UIElement>();
+    private AbschnittControl _randZiehen;
+    private const double RandFang = 5.0;
+
+    private void AuswahlLeeren()
+    {
+      if (this._auswahl.Count == 0)
+        return;
+      this._auswahl.Clear();
+      this._abschnittAdorner?.InvalidateVisual();
+    }
+
+    /// <summary>Elemente, die gemeinsam verschoben werden: ein angeklicktes Element bzw. die Mehrfachauswahl,
+    /// dazu bei Abschnitten alle Elemente, die in ihrem Bereich beginnen (auch verschachtelt).</summary>
+    private List<UIElement> GruppeBilden(UIElement start)
+    {
+      List<UIElement> gruppe = new List<UIElement>();
+      if (this._auswahl.Contains(start))
+        gruppe.AddRange(this._auswahl.Where(x => this.Children.Contains(x)));
+      else
+        gruppe.Add(start);
+      for (int i = 0; i < gruppe.Count; ++i)
+      {
+        if (!(gruppe[i] is AbschnittControl abschnitt) || abschnitt.Zeilen <= 0)
+          continue;
+        int von = Grid.GetRow((UIElement) abschnitt) + 1;
+        int bis = von + abschnitt.Zeilen;
+        int links = Grid.GetColumn((UIElement) abschnitt);
+        int rechts = links + Math.Max(1, Grid.GetColumnSpan((UIElement) abschnitt));
+        foreach (UIElement child in this.Children)
+        {
+          if (!(child is IGaugeControl) || gruppe.Contains(child))
+            continue;
+          int r = Grid.GetRow(child);
+          int c = Grid.GetColumn(child);
+          if (r >= von && r < bis && c >= links && c < rechts)
+            gruppe.Add(child);
+        }
+      }
+      return gruppe;
+    }
+
+    /// <returns>true, wenn mehrere Elemente gezogen wurden (sonst zieht der Aufrufer wie bisher ein einzelnes Element)</returns>
+    private bool GruppeZiehen(UIElement start)
+    {
+      List<UIElement> elemente = this.GruppeBilden(start);
+      if (elemente.Count < 2)
+        return false;
+      LayoutGrid.Gruppe gruppe = new LayoutGrid.Gruppe();
+      foreach (UIElement element in elemente)
+        gruppe.Teile.Add(new LayoutGrid.Teil()
+        {
+          Element = element,
+          Zeile = Grid.GetRow(element),
+          Spalte = Grid.GetColumn(element),
+          Zeilen = Math.Max(1, Grid.GetRowSpan(element)),
+          Spalten = Math.Max(1, Grid.GetColumnSpan(element)),
+          Deckkraft = element.Opacity
+        });
+      gruppe.Oben = gruppe.Teile.Min(t => t.Zeile);
+      gruppe.Links = gruppe.Teile.Min(t => t.Spalte);
+      gruppe.Unten = gruppe.Teile.Max(t => t.Zeile + t.Zeilen);
+      gruppe.Rechts = gruppe.Teile.Max(t => t.Spalte + t.Spalten);
+      gruppe.GriffZeile = (int) Math.Floor(this._mousePos.Y / (double) this._rowHeight);
+      gruppe.GriffSpalte = (int) Math.Floor(this._mousePos.X / (double) this._colWidth);
+      foreach (LayoutGrid.Teil teil in gruppe.Teile)
+      {
+        this._fieldStates.Release(teil.Zeile, teil.Spalte, teil.Zeilen, teil.Spalten);
+        teil.Element.Opacity = 0.35;
+      }
+      try
+      {
+        DragDrop.DoDragDrop((DependencyObject) this, (object) new DataObject(typeof (LayoutGrid.Gruppe), (object) gruppe), DragDropEffects.Move);
+      }
+      finally
+      {
+        int dr = gruppe.Abgelegt ? gruppe.DeltaZeile : 0;
+        int dc = gruppe.Abgelegt ? gruppe.DeltaSpalte : 0;
+        foreach (LayoutGrid.Teil teil in gruppe.Teile)
+        {
+          teil.Element.Opacity = teil.Deckkraft;
+          int r = teil.Zeile + dr;
+          int c = teil.Spalte + dc;
+          Grid.SetRow(teil.Element, r);
+          Grid.SetColumn(teil.Element, c);
+          this._fieldStates.Occupy(r, c, teil.Zeilen, teil.Spalten);
+          if (GaugeTemplateBase.GetGaugeTemplate((DependencyObject) teil.Element) is DependencyObject vorlage)
+            GaugeHelper.SetInsertPosition(vorlage, new Coordinate?(new Coordinate(r, c)));
+        }
+        if (dr != 0 || dc != 0)
+          DataManager.Instance.IsLayoutDirty = true;
+        this.RecalculateSize();
+        this.InvalidateVisual();
+      }
+      return true;
+    }
+
+    private void GruppeZiel(LayoutGrid.Gruppe gruppe, Point position, out int dr, out int dc)
+    {
+      dr = (int) Math.Floor(position.Y / (double) this._rowHeight) - gruppe.GriffZeile;
+      dc = (int) Math.Floor(position.X / (double) this._colWidth) - gruppe.GriffSpalte;
+    }
+
+    private bool GruppePasst(LayoutGrid.Gruppe gruppe, int dr, int dc)
+    {
+      if (gruppe.Oben + dr < 0 || gruppe.Links + dc < 0 || gruppe.Unten + dr >= 100 || gruppe.Rechts + dc >= 60)
+        return false;
+      foreach (LayoutGrid.Teil teil in gruppe.Teile)
+      {
+        for (int r = teil.Zeile + dr; r < teil.Zeile + dr + teil.Zeilen; ++r)
+        {
+          for (int c = teil.Spalte + dc; c < teil.Spalte + dc + teil.Spalten; ++c)
+          {
+            if (this._fieldStates[r, c] == LayoutGrid.FieldState.Occupied)
+              return false;
+          }
+        }
+      }
+      return true;
+    }
+
+    /// <summary>Abschnitt, dessen unterer Rand (Ende der Zeilen darunter) an der Mausposition liegt.</summary>
+    private AbschnittControl AbschnittAmRand(Point position)
+    {
+      foreach (UIElement child in this.Children)
+      {
+        if (!(child is AbschnittControl abschnitt))
+          continue;
+        double rand = (double) ((Grid.GetRow(child) + 1 + abschnitt.Zeilen) * this._rowHeight);
+        double links = (double) (Grid.GetColumn(child) * this._colWidth);
+        double rechts = links + (double) (Math.Max(1, Grid.GetColumnSpan(child)) * this._colWidth);
+        if (Math.Abs(position.Y - rand) <= LayoutGrid.RandFang && position.X >= links && position.X <= rechts)
+          return abschnitt;
+      }
+      return (AbschnittControl) null;
+    }
+
+    private void Abschnittsrand_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+      AbschnittControl abschnitt = this.AbschnittAmRand(e.GetPosition((IInputElement) this));
+      if (abschnitt == null || !this.CaptureMouse())
+        return;
+      this._randZiehen = abschnitt;
+      e.Handled = true;
+    }
+
+    private void Abschnittsrand_MouseMove(object sender, MouseEventArgs e)
+    {
+      Point position = e.GetPosition((IInputElement) this);
+      AbschnittControl abschnitt = this._randZiehen;
+      if (abschnitt != null)
+      {
+        int kopf = Grid.GetRow((UIElement) abschnitt);
+        int zeilen = (int) Math.Round(position.Y / (double) this._rowHeight) - kopf - 1;
+        zeilen = Math.Max(0, Math.Min(zeilen, this.RowDefinitions.Count - kopf - 1));
+        if (abschnitt.Zeilen != zeilen)
+          abschnitt.Zeilen = zeilen; // Dirty -> Markierung neu zeichnen
+        e.Handled = true;
+        return;
+      }
+      if (e.LeftButton == MouseButtonState.Released)
+        this.Cursor = this.AbschnittAmRand(position) != null ? Cursors.SizeNS : (Cursor) null;
+    }
+
+    private void Abschnittsrand_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+      if (this._randZiehen == null)
+        return;
+      this._randZiehen = (AbschnittControl) null;
+      this.ReleaseMouseCapture();
+      e.Handled = true;
+    }
+
+    private sealed class Teil
+    {
+      public UIElement Element;
+      public int Zeile;
+      public int Spalte;
+      public int Zeilen;
+      public int Spalten;
+      public double Deckkraft;
+    }
+
+    private sealed class Gruppe
+    {
+      public readonly List<LayoutGrid.Teil> Teile = new List<LayoutGrid.Teil>();
+      public int Oben;
+      public int Links;
+      public int Unten;
+      public int Rechts;
+      public int GriffZeile;
+      public int GriffSpalte;
+      public bool Abgelegt;
+      public int DeltaZeile;
+      public int DeltaSpalte;
     }
 
     private void OnBackgroundModeChanged(object sender, EventArgs a)
