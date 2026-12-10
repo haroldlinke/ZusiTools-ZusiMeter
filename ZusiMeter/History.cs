@@ -184,4 +184,9 @@ namespace ZusiMeter
   // - Designs B "Glas" (dunkelblau, leuchtender cyanfarbener Zeiger) und C "Hell" (helles Zifferblatt, dunkle Schrift,
   //   roter Zeiger) im Layout-Editor unter "Design" wählbar; sie gelten für alle Instrumente und Baugruppen.
 
+  // 8.1.13 - 10.12.2026
+  // Korrektur (ZusiMeterLib 8.1.13, ZusiMeterGaugesLib 8.0.8):
+  // - Die Designs A, B und C gelten jetzt auch für "Nächster Halt", die Zuginformationen (z.B. Bremsstellung)
+  //   und "Fahrzeug intern" (bisher graues Feld im alten Stil).
+
 }
