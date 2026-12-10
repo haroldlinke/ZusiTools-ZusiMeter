@@ -12,7 +12,8 @@ namespace ZusiMeter.Controls
 {
   /// <summary>
   /// ZusiMeterLib 8.0.5: Kopfzeile eines klappbaren Abschnitts.
-  /// Der Abschnitt umfasst die <see cref="Zeilen"/> Rasterzeilen direkt unter der Kopfzeile.
+  /// Der Abschnitt umfasst die <see cref="Zeilen"/> Rasterzeilen direkt unter der Kopfzeile,
+  /// ab ZusiMeterLib 8.1.1 nur in den Spalten der Kopfzeile (ihrer Breite).
   /// Im Anzeige-Modus (<see cref="Klappbar"/>) klappt ein Klick den Abschnitt ein oder aus,
   /// im Editor ist er immer aufgeklappt und wird nur markiert.
   /// </summary>
@@ -60,7 +61,7 @@ namespace ZusiMeter.Controls
 
     [Category("Abschnitt")]
     [DisplayName("Zeilen darunter")]
-    [Description("Anzahl der Rasterzeilen unter der Kopfzeile, die zum Abschnitt gehören")]
+    [Description("Anzahl der Rasterzeilen unter der Kopfzeile, die zum Abschnitt gehören (nur in den Spalten, die die Kopfzeile breit ist)")]
     public int Zeilen
     {
       get => (int)this.GetValue(ZeilenProperty);

@@ -693,22 +693,26 @@ namespace ZusiMeter.Controls
           if (child is IGaugeControl)
             anzeigen.Add(child);
         }
-        double breite = this._grid.ActualWidth;
         foreach (AbschnittControl abschnitt in abschnitte)
         {
+          // ZusiMeterLib 8.1.1: ein Abschnitt umfasst nur die Spalten seiner Kopfzeile
           int von = Grid.GetRow((UIElement) abschnitt) + 1;
           int bis = von + abschnitt.Zeilen; // erste Zeile nach dem Abschnitt
+          int links = Grid.GetColumn((UIElement) abschnitt);
+          int rechts = links + Math.Max(1, Grid.GetColumnSpan((UIElement) abschnitt)); // erste Spalte rechts daneben
           if (abschnitt.Zeilen <= 0)
             continue;
-          dc.DrawRectangle(AbschnittAdorner._flaeche, AbschnittAdorner._rand, new Rect(1.0, (double) (von * this._grid._rowHeight), Math.Max(0.0, breite - 2.0), (double) (abschnitt.Zeilen * this._grid._rowHeight)));
+          dc.DrawRectangle(AbschnittAdorner._flaeche, AbschnittAdorner._rand, new Rect((double) (links * this._grid._colWidth) + 1.0, (double) (von * this._grid._rowHeight), Math.Max(0.0, (double) ((rechts - links) * this._grid._colWidth) - 2.0), (double) (abschnitt.Zeilen * this._grid._rowHeight)));
           foreach (UIElement anzeige in anzeigen)
           {
             int oben = Grid.GetRow(anzeige);
             int unten = oben + Math.Max(1, Grid.GetRowSpan(anzeige));
-            bool ueberlappt = oben < bis && unten > von;
-            bool ganzDrin = oben >= von && unten <= bis;
+            int anfang = Grid.GetColumn(anzeige);
+            int ende = anfang + Math.Max(1, Grid.GetColumnSpan(anzeige));
+            bool ueberlappt = oben < bis && unten > von && anfang < rechts && ende > links;
+            bool ganzDrin = oben >= von && unten <= bis && anfang >= links && ende <= rechts;
             if (ueberlappt && !ganzDrin)
-              dc.DrawRectangle((Brush) null, AbschnittAdorner._warnung, new Rect((double) (Grid.GetColumn(anzeige) * this._grid._colWidth), (double) (oben * this._grid._rowHeight), (double) (Math.Max(1, Grid.GetColumnSpan(anzeige)) * this._grid._colWidth), (double) ((unten - oben) * this._grid._rowHeight)));
+              dc.DrawRectangle((Brush) null, AbschnittAdorner._warnung, new Rect((double) (anfang * this._grid._colWidth), (double) (oben * this._grid._rowHeight), (double) ((ende - anfang) * this._grid._colWidth), (double) ((unten - oben) * this._grid._rowHeight)));
           }
         }
       }

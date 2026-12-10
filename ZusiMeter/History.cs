@@ -126,6 +126,14 @@ namespace ZusiMeter
   // - Beim ersten Start werden die bisherigen Einstellungen einmal übernommen (Benutzereinstellungen aller früheren Versionen,
   //   window.ini, abschnitte.txt, routegraph.json). Die alten Dateien bleiben unverändert liegen.
 
+  // 8.1.4 - 10.12.2026
+  // Änderungen (ZusiMeterLib 8.1.1):
+  // - Layout-Abschnitte wirken nur noch auf die Spalten, die ihre Kopfzeile breit ist. Zwei Abschnitte nebeneinander
+  //   (z.B. "Allgemein" links und "E-Lok" rechts) lassen sich jetzt getrennt ein- und ausklappen.
+  //   Eine Zeile verschwindet ganz (alles darunter rückt nach oben), wenn sie in allen Spalten eingeklappt oder leer ist.
+  //   Eine Kopfzeile über die volle Layoutbreite wirkt wie bisher.
+  // - Editor: Der blau markierte Bereich eines Abschnitts reicht nur noch über die Breite der Kopfzeile.
+
 }
 
 
