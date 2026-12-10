@@ -2039,6 +2039,7 @@ namespace ZusiMeter
       Grid.SetColumnSpan((UIElement)gauge, sizeX);
       Grid.SetRow((UIElement)gauge, row);
       Grid.SetRowSpan((UIElement)gauge, sizeY);
+      gauge.SetValue(OriginalZeileProperty, row); // ZusiMeterLib 8.1.3
       this.layoutGrid.Children.Add((UIElement)gauge);
       if (gauge is global::ZusiMeter.Controls.AbschnittControl abschnitt) // ZusiMeterLib 8.0.5: gemerkten Zustand wiederherstellen
       {
@@ -2069,17 +2070,17 @@ namespace ZusiMeter
       e.Handled = true;
       if (this._abschnitteLaden || !(e.OriginalSource is global::ZusiMeter.Controls.AbschnittControl abschnitt) || !abschnitt.Klappbar)
         return;
-      AbschnittZustaende.Schreiben(AbschnittZustaende.Schluessel(this._curentlayoutfile, Grid.GetRow(abschnitt), abschnitt.Titel), abschnitt.Eingeklappt);
+      AbschnittZustaende.Schreiben(AbschnittZustaende.Schluessel(this._curentlayoutfile, OriginalZeile(abschnitt), abschnitt.Titel), abschnitt.Eingeklappt);
       this.AbschnitteAnwenden();
       this.FensterAnLayoutAnpassen();
     }
 
     /// <summary>
-    /// ZusiMeterLib 8.1.1: Ein eingeklappter Abschnitt versteckt nur die Anzeigen, die in seinen Zeilen
-    /// und innerhalb seiner Breite (Spalten der Kopfzeile) beginnen. So lassen sich nebeneinander liegende
-    /// Abschnitte unabhaengig einklappen. Eine Rasterzeile bekommt die Hoehe 0 (alles darunter rueckt nach oben),
-    /// wenn in ihr jede Spalte entweder zu einem eingeklappten Abschnitt gehoert oder leer ist und zu keinem
-    /// aufgeklappten Abschnitt gehoert. Ein Abschnitt ueber die volle Layoutbreite wirkt also wie bisher.
+    /// ZusiMeterLib 8.1.3: Ein eingeklappter Abschnitt versteckt die Anzeigen, die in seinen Zeilen und innerhalb
+    /// seiner Breite (Spalten der Kopfzeile) beginnen. Danach rueckt jede Spalte fuer sich nach oben: eine sichtbare
+    /// Anzeige wandert um so viele Zeilen nach oben, wie in ihren Spalten oberhalb von ihr eingeklappt sind
+    /// (bei mehreren Spalten um das Minimum, damit sie nichts ueberdeckt). Unten frei gewordene Zeilen bekommen
+    /// die Hoehe 0, so dass das Fenster mitschrumpft. Die Positionen aus dem Layout bleiben in OriginalZeile.
     /// </summary>
     private void AbschnitteAnwenden()
     {
@@ -2088,25 +2089,27 @@ namespace ZusiMeter
         int zeilen = this.layoutGrid.RowDefinitions.Count;
         int spalten = this.layoutGrid.ColumnDefinitions.Count;
         bool[,] eingeklappt = new bool[zeilen, spalten];
-        bool[,] aufgeklappt = new bool[zeilen, spalten];
         // Reihenfolge von oben nach unten, damit ein Abschnitt in einem eingeklappten Abschnitt mit verschwindet
-        foreach (global::ZusiMeter.Controls.AbschnittControl abschnitt in this.layoutGrid.Children.OfType<global::ZusiMeter.Controls.AbschnittControl>().OrderBy(a => Grid.GetRow(a)).ThenBy(a => Grid.GetColumn(a)))
+        foreach (global::ZusiMeter.Controls.AbschnittControl abschnitt in this.layoutGrid.Children.OfType<global::ZusiMeter.Controls.AbschnittControl>().OrderBy(a => OriginalZeile(a)).ThenBy(a => Grid.GetColumn(a)))
         {
-          int kopf = Grid.GetRow(abschnitt);
+          int kopf = OriginalZeile(abschnitt);
           int links = Grid.GetColumn(abschnitt);
-          if (kopf < zeilen && links < spalten && eingeklappt[kopf, links])
-            continue; // liegt selbst in einem eingeklappten Abschnitt
-          bool[,] ziel = abschnitt.Eingeklappt ? eingeklappt : aufgeklappt;
+          if (!abschnitt.Eingeklappt || (kopf < zeilen && links < spalten && eingeklappt[kopf, links]))
+            continue;
           int rechts = Math.Min(spalten, links + Math.Max(1, Grid.GetColumnSpan(abschnitt)));
           for (int r = kopf + 1; r <= kopf + abschnitt.Zeilen && r < zeilen; ++r)
             for (int c = links; c < rechts; ++c)
-              ziel[r, c] = true;
+              eingeklappt[r, c] = true;
         }
-        // Anzeigen verstecken, die in einem eingeklappten Bereich beginnen; belegte Felder der sichtbaren merken
-        bool[,] belegt = new bool[zeilen, spalten];
+        // je Spalte: Anzahl eingeklappter Zeilen oberhalb von Zeile r
+        int[,] wegDarueber = new int[zeilen + 1, spalten];
+        for (int c = 0; c < spalten; ++c)
+          for (int r = 0; r < zeilen; ++r)
+            wegDarueber[r + 1, c] = wegDarueber[r, c] + (eingeklappt[r, c] ? 1 : 0);
+        int unterkante = 0;
         foreach (UIElement element in this.layoutGrid.Children)
         {
-          int oben = Grid.GetRow(element);
+          int oben = OriginalZeile(element);
           int links = Grid.GetColumn(element);
           bool verstecken = oben < zeilen && links < spalten && eingeklappt[oben, links];
           bool vonUnsVersteckt = (bool)element.GetValue(VonAbschnittVerstecktProperty);
@@ -2120,37 +2123,36 @@ namespace ZusiMeter
             element.Visibility = Visibility.Visible;
             element.ClearValue(VonAbschnittVerstecktProperty);
           }
-          if (element.Visibility != Visibility.Visible)
-            continue;
-          int unten = Math.Min(zeilen, oben + Math.Max(1, Grid.GetRowSpan(element)));
-          int rechts = Math.Min(spalten, links + Math.Max(1, Grid.GetColumnSpan(element)));
-          for (int r = oben; r < unten; ++r)
-            for (int c = links; c < rechts; ++c)
-              belegt[r, c] = true;
-        }
-        for (int r = 0; r < zeilen; ++r)
-        {
-          bool weg = false;
-          for (int c = 0; c < spalten; ++c)
+          int hoch = 0;
+          if (!verstecken && oben <= zeilen && links < spalten)
           {
-            if (eingeklappt[r, c])
-            {
-              weg = true;
-              continue;
-            }
-            if (aufgeklappt[r, c] || belegt[r, c])
-            {
-              weg = false;
-              break;
-            }
+            int rechts = Math.Min(spalten, links + Math.Max(1, Grid.GetColumnSpan(element)));
+            hoch = int.MaxValue;
+            for (int c = links; c < rechts; ++c)
+              hoch = Math.Min(hoch, wegDarueber[oben, c]);
           }
-          this.layoutGrid.RowDefinitions[r].Height = new GridLength(weg ? 0.0 : this._rowHeight);
+          Grid.SetRow(element, oben - hoch);
+          if (element.Visibility == Visibility.Visible)
+            unterkante = Math.Max(unterkante, oben - hoch + Math.Max(1, Grid.GetRowSpan(element)));
         }
+        bool etwasEingeklappt = this.layoutGrid.Children.OfType<global::ZusiMeter.Controls.AbschnittControl>().Any(a => a.Eingeklappt);
+        for (int r = 0; r < zeilen; ++r)
+          this.layoutGrid.RowDefinitions[r].Height = new GridLength(etwasEingeklappt && r >= unterkante ? 0.0 : this._rowHeight);
       }
       catch (Exception ex)
       {
         ZusiMeterControl._log.Error("ZusiMeter: Abschnitte ein-/ausklappen: " + ex.Message);
       }
+    }
+
+    // ZusiMeterLib 8.1.3: Zeile aus dem Layout (Grid.Row kann durch eingeklappte Abschnitte kleiner sein)
+    private static readonly DependencyProperty OriginalZeileProperty = DependencyProperty.RegisterAttached(
+      "OriginalZeile", typeof(int), typeof(ZusiMeterControl), new PropertyMetadata(-1));
+
+    private static int OriginalZeile(UIElement element)
+    {
+      int zeile = (int)element.GetValue(OriginalZeileProperty);
+      return zeile >= 0 ? zeile : Grid.GetRow(element);
     }
 
     private void PrepareGrid(int col, int row, int sizeX, int sizeY)
