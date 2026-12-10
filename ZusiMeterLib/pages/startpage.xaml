@@ -1,3 +1,4 @@
+<!-- startpage.xaml - ZusiMeterLib 8.1.8 (2026-12-10) - Schaltflaeche/Kontextmenue "Aktuelles Layout aktivieren", wenn die Anwendung es anbietet -->
 <!-- startpage.xaml - Version: 8.8.6-osm.106 (2026-12-06) - Layoutliste: helle Schrift; Bilder aus dem ZusiMeter-Ordner von ZusiStart -->
 <UserControl x:Class="ZusiMeter.Pages.StartPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -93,6 +94,7 @@
                 <StackPanel.ContextMenu>
                   <ContextMenu>
                     <MenuItem Header="Layout anzeigen" Command="{x:Static local:ZusiMeterControl.CommandLoadLayout}"/>
+                    <MenuItem Header="Layout aktivieren" Command="{x:Static local:ZusiMeterControl.CommandActivateLayout}" Visibility="{x:Static local:ZusiMeterControl.AktivierenSichtbarkeit}"/> <!-- ZusiMeterLib 8.1.8 -->
                     <MenuItem Header="Layout Bearbeiten" Command="{x:Static local:ZusiMeterControl.CommandLoadLayoutEdit}"/>
                     <MenuItem Header="Layout zu ZUSI-Autostart hinzufügen" Command="{x:Static local:ZusiMeterControl.CommandSendToAutoStart}"/>
                   </ContextMenu>
@@ -101,8 +103,12 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ListView>
+        <!--<Button Command="{x:Static local:ZusiMeterControl.CommandLoadLayout}" Grid.Row="3" Grid.Column="0"
+                Margin="0,6,0,0"/>--> <!-- ZusiMeterLib 8.1.8 -->
         <Button Command="{x:Static local:ZusiMeterControl.CommandLoadLayout}" Grid.Row="3" Grid.Column="0"
-                Margin="0,6,0,0"/>
+                Margin="0,6,0,0" Visibility="{x:Static local:ZusiMeterControl.AnzeigenSichtbarkeit}"/> <!-- ZusiMeterLib 8.1.8 -->
+        <Button Command="{x:Static local:ZusiMeterControl.CommandActivateLayout}" Grid.Row="3" Grid.Column="0"
+                Margin="0,6,0,0" Visibility="{x:Static local:ZusiMeterControl.AktivierenSichtbarkeit}"/> <!-- ZusiMeterLib 8.1.8 -->
         <Button Command="{x:Static local:ZusiMeterControl.CommandLoadLayoutEdit}" Grid.Row="2" Grid.Column="0"
         Margin="0,6,266,0"/>
       </Grid>
