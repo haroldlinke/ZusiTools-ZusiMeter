@@ -141,6 +141,12 @@ namespace ZusiMeter
   //   werden alle ausgewählten Elemente gemeinsam verschoben. Klick auf eine freie Stelle hebt die Auswahl auf.
   // - Abschnitt vergrößern/verkleinern: am unteren Rand des blauen Bereichs (Mauszeiger ↕) mit der Maus ziehen.
 
+  // 8.1.6 - 10.12.2026
+  // Korrektur (ZusiMeterLib 8.1.3):
+  // - Eingeklappte Abschnitte: Jede Spalte rückt jetzt für sich nach oben. Was unter einem eingeklappten Abschnitt liegt
+  //   (z.B. die Uhr unter "Allgemein" oder der Abschnitt "Diesel-Lok" unter "E-Lok"), rutscht in seiner Spalte hoch,
+  //   auch wenn daneben noch Anzeigen stehen.
+
 }
 
 
