@@ -52,7 +52,7 @@ Ein Abschnitt ist eine Kopfzeile im Layout, die die Rasterzeilen direkt darunter
 
 - Der Layout-Editor schreibt auf jedes Element oben links klein den Namen, unter dem es in der Werkzeugleiste steht (`displayName` aus `GaugePool.xml`, sonst `Name`/`caption`/`type`), und zeigt ihn auch als Tooltip.
 - Bei geladenen Layouts wird der Eintrag in `GaugePool.xml` über das Layout-Element gesucht (`type`, `FtdID`, `id` müssen passen, `Name`, `style`, `Unit`, `caption` geben Zusatzpunkte); ohne Treffer gelten die Angaben im Layout-Element (`KomponentenNamen`).
-- Schalter „Komponentennamen anzeigen“ über dem Zoom-Regler (`LayoutGrid.NamenAnzeigen`), gemerkt in `ZusiMeterEinstellungen.EditorKomponentenNamen`.
+- Schalter „Komponentennamen anzeigen“ über dem Zoom-Regler (`LayoutGrid.NamenAnzeigen`), gemerkt in `ZusiMeterEinstellungen.EditorKomponentenNamen` (Grafik-Layouts, ab Werk an) bzw. ab 8.1.5 `EditorKomponentenNamenText` (Text-Layouts, ab Werk aus, weil das Etikett dort die Anzeige verdeckt).
 
 ## Paket bauen
 

@@ -69,6 +69,8 @@ namespace ZusiMeter
     public double RailRunnerVolume { get; set; } = 0.5;
     /// <summary>ZusiMeterLib 8.1.4: im Layout-Editor den Namen jeder Komponente auf dem Element anzeigen.</summary>
     public bool EditorKomponentenNamen { get; set; } = true;
+    /// <summary>ZusiMeterLib 8.1.5: dasselbe fuer Text-Layouts (ab Werk aus, weil das Etikett dort die Anzeige verdeckt).</summary>
+    public bool EditorKomponentenNamenText { get; set; } = false;
 
     // ---- Hintergruende (Text wie BackgroundSetting.ToString(), z.B. "Color,#FF336699"); leer = Vorgabe ----
     public string DialBackground { get; set; } = "";
