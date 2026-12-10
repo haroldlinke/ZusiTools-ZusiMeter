@@ -9,7 +9,7 @@ ZusiMeter als WPF-Control für Zusi 3. Wird von der eigenständigen ZusiMeter-Ap
 - Start- und Editorseite, Dialoge (Optionen, Info, Hilfe), Themes und Bilder (als WPF-Ressourcen).
 - Datendateien: `GaugePool.xml`, `zusimeter.xsd`, Beispiel-Layouts und Dokumentation. Sie werden im Ausgabeordner der Anwendung unter `ZusiMeter\` abgelegt. `zusimeter.xsd` liegt zusätzlich im Programmordner, weil ZusiMeterGaugesLib die Datei dort sucht.
 
-Abhängigkeiten: ZusiMeterGaugesLib 8.0.7, ZusiFahrpultLib 8.0.5, Sovoma, Zusisuplib, DotNetProjects.Extended.Wpf.Toolkit, WebView2.
+Abhängigkeiten: ZusiMeterGaugesLib 8.0.8, ZusiFahrpultLib 8.0.5, Sovoma, Zusisuplib, DotNetProjects.Extended.Wpf.Toolkit, WebView2.
 
 ## Anbindung an die Anwendung
 
