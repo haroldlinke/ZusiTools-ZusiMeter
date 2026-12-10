@@ -1,4 +1,5 @@
 ﻿<!-- ZusiMeterControl.xaml - Version: 8.8.6-osm.104 (2026-12-06) - App-Modus (Reiter "ZusiMeterApp"): Menue, Zurueck/Ohne Rand in der Statusleiste, Seiten mit ZusiMeter-Daten, Stil fuer das Layout-Raster -->
+<!-- ZusiMeterControl.xaml - ZusiMeterLib 8.1.8 (2026-12-10) - Menue Datei: "Aktuelles Layout aktivieren", wenn die Anwendung es anbietet -->
 <UserControl x:Class="ZusiMeter.ZusiMeterControl"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -38,7 +39,9 @@
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandNewGraphicLayout}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandNewTextLayout}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
           <Separator/>
-          <MenuItem Command="{x:Static local:ZusiMeterControl.CommandLoadLayout}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
+          <!--<MenuItem Command="{x:Static local:ZusiMeterControl.CommandLoadLayout}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>--> <!-- ZusiMeterLib 8.1.8 -->
+          <MenuItem Command="{x:Static local:ZusiMeterControl.CommandLoadLayout}" Visibility="{x:Static local:ZusiMeterControl.AnzeigenSichtbarkeit}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/> <!-- ZusiMeterLib 8.1.8 -->
+          <MenuItem Command="{x:Static local:ZusiMeterControl.CommandActivateLayout}" Visibility="{x:Static local:ZusiMeterControl.AktivierenSichtbarkeit}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/> <!-- ZusiMeterLib 8.1.8 -->
           <MenuItem Command="{x:Static local:ZusiMeterControl.CommandLoadLayoutEdit}" CommandTarget="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:ZusiMeterControl}}}"/>
           <MenuItem Command="{x:Static pg:EditorPage.CommandSaveLayout}" CommandTarget="{Binding ElementName=editorPage}"/>
           <MenuItem Command="{x:Static pg:EditorPage.CommandSaveAsLayout}" CommandTarget="{Binding ElementName=editorPage}"/>

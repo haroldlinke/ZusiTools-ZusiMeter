@@ -1,3 +1,4 @@
+// ZusiMeterHost.cs - ZusiMeterLib 8.1.8 (2026-12-10) - IZusiMeterHost.LayoutAktivierenText/LayoutAktivieren: Anwendung kann "Aktuelles Layout aktivieren" anbieten (ZusiStart)
 // ZusiMeterHost.cs - ZusiMeterLib 8.1.7 (2026-12-10) - IZusiMeterHost.FensterAnpassbarFuer(fenster): Groessenanpassung je Fenster (ZusiStart: eigenes ZusiMeter-Fenster ja, Reiter nein)
 // ZusiMeterHost.cs - ZusiMeterLib 8.1.0 (2026-12-09) - IZusiMeterHost.EinstellungsDatei (JSON-Einstellungen)
 // ZusiMeterHost.cs - ZusiMeterLib 8.0.0 (2026-12-08) - neu: Schnittstelle zwischen ZusiMeterControl und der Anwendung (ZusiMeter, ZusiStart).
@@ -52,6 +53,15 @@ namespace ZusiMeter
     /// </summary>
     bool FensterAnpassbarFuer(Window fenster) => FensterAnpassbar;
 
+    /// <summary>
+    /// ZusiMeterLib 8.1.8: Text fuer "Aktuelles Layout aktivieren" (Schaltflaeche der Layoutauswahl, Menue Datei, Kontextmenue).
+    /// null = nicht anbieten; dann gibt es wie bisher "Aktuelles Layout anzeigen".
+    /// </summary>
+    string LayoutAktivierenText => null;
+
+    /// <summary>ZusiMeterLib 8.1.8: das in der Layoutauswahl gewaehlte Layout aktivieren (z.B. als Standardlayout der Anwendung merken).</summary>
+    void LayoutAktivieren(string layoutDatei) { }
+
     /// <summary>Das Control hat im Anzeige-Modus sein Layout geladen und verarbeitet ab jetzt Daten.</summary>
     void ControlAktiv(ZusiMeterControl control);
 
@@ -104,5 +114,7 @@ namespace ZusiMeter
     public virtual bool TrackingMoeglich => false; // ZusiMeterLib 8.0.9
     public virtual void TrackingFensterOeffnen() { } // ZusiMeterLib 8.0.9
     public virtual string EinstellungsDatei => null; // ZusiMeterLib 8.1.0
+    public virtual string LayoutAktivierenText => null; // ZusiMeterLib 8.1.8
+    public virtual void LayoutAktivieren(string layoutDatei) { } // ZusiMeterLib 8.1.8
   }
 }

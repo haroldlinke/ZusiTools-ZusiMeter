@@ -29,6 +29,7 @@ ZusiMeter.ZusiMeterHost.Current = new MeinZusiMeterHost();
 | `AutostartMoeglich` | Ob „Layout zu ZUSI-Autostart hinzufügen“ angeboten wird. |
 | `FensterAnpassbar` | Ob die Option „Fenstergröße automatisch an Layout anpassen“ angeboten wird. |
 | `FensterAnpassbarFuer(fenster)` | Ab 8.1.7: ob genau dieses Fenster an das Layout angepasst werden darf (Vorgabe `FensterAnpassbar`; ZusiStart: nur das eigene ZusiMeter-Fenster). |
+| `LayoutAktivierenText`, `LayoutAktivieren(datei)` | Ab 8.1.8: Text und Aktion für „Aktuelles Layout aktivieren“ in der Layoutauswahl (null = wie bisher „Aktuelles Layout anzeigen“). ZusiStart merkt das Layout als Standardlayout. |
 | `ControlAktiv(control)` | Wird aufgerufen, sobald das Control im Anzeige-Modus Daten verarbeitet. |
 
 Ohne eigene Implementierung gilt `StandardZusiMeterHost`. Davon kann man ableiten und nur das Nötige überschreiben.

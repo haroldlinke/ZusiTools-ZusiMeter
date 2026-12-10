@@ -1,4 +1,5 @@
-﻿// ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.107 (2026-12-06) - App-Modus: Hintergrundbild der ZusiMeter-App (bkgnd.png) aus dem ZusiMeter-Ordner von ZusiStart
+﻿// ZusiMeterControl.xaml.cs - ZusiMeterLib 8.1.8 (2026-12-10) - "Aktuelles Layout aktivieren" (CommandActivateLayout, ueber IZusiMeterHost); StandardLayoutNeuLaden()
+// ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.107 (2026-12-06) - App-Modus: Hintergrundbild der ZusiMeter-App (bkgnd.png) aus dem ZusiMeter-Ordner von ZusiStart
 // ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.104 (2026-12-06) - App-Modus fuer den Reiter "ZusiMeterApp": Menue, Layoutauswahl, Editor, Zurueck, Anzeige ohne Rand im eigenen Fenster, Info/Doku, Speichern-Rueckfrage beim Beenden
 // ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.103 (2026-12-06) - Anzeigen, die sich erst beim Sichtbarwerden des Reiters anmelden, nachtraeglich bei Zusi anfordern (vorher 0 Anzeigen -> keine Daten); Anzeigen nicht doppelt anmelden
 // ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.103 (2026-12-06) - eigenes Neuverbinden wieder entfernt (der FahrpultClient versucht es selbst alle 4 s; das Entsorgen in seiner Warteschleife fuehrte zu ObjectDisposedException), Diagnose-Log fuer Anzeigen und erste Daten
@@ -173,6 +174,11 @@ namespace ZusiMeter
     public static readonly RoutedUICommand CommandMinimizeApp = new RoutedUICommand("", nameof(CommandMinimizeApp), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandSendToAutoStart = new RoutedUICommand("Layout zu ZUSI-Autostart hinzufügen", nameof(CommandSendToAutoStart), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandFullScreen = new RoutedUICommand("Anzeige Ohne Rand", nameof(CommandFullScreen), typeof(ZusiMeterControl));
+    // ZusiMeterLib 8.1.8: gewaehltes Layout aktivieren (nur wenn die Anwendung es anbietet, IZusiMeterHost.LayoutAktivierenText)
+    public static readonly RoutedUICommand CommandActivateLayout = new RoutedUICommand("Aktuelles Layout _aktivieren", nameof(CommandActivateLayout), typeof(ZusiMeterControl)); // ZusiMeterLib 8.1.8
+    public static bool LayoutAktivierenMoeglich => ZusiMeterHost.Current.LayoutAktivierenText != null; // ZusiMeterLib 8.1.8
+    public static Visibility AktivierenSichtbarkeit => LayoutAktivierenMoeglich ? Visibility.Visible : Visibility.Collapsed; // ZusiMeterLib 8.1.8
+    public static Visibility AnzeigenSichtbarkeit => LayoutAktivierenMoeglich ? Visibility.Collapsed : Visibility.Visible; // ZusiMeterLib 8.1.8: "Aktuelles Layout anzeigen" als Schaltflaeche/Menuepunkt
     public static readonly RoutedUICommand CommandTracking = new RoutedUICommand("Tracking-Fenster öffnen", nameof(CommandTracking), typeof(ZusiMeterControl)); // ZusiMeterLib 8.0.9
     public static readonly RoutedUICommand CommandOpenIPConnConf = new RoutedUICommand("TCP/IP Verbindung einstellen", nameof(CommandOpenIPConnConf), typeof(ZusiMeterControl));
     public static readonly RoutedUICommand CommandEditFullScreen = new RoutedUICommand("EDitor in FullScreenMode", nameof(CommandEditFullScreen), typeof(ZusiMeterControl));
@@ -496,6 +502,9 @@ namespace ZusiMeter
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandOpenLayout, new ExecutedRoutedEventHandler(this.OnOpenLayout)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandLoadLayout, new ExecutedRoutedEventHandler(this.OnLoadLayout), new CanExecuteRoutedEventHandler(this.OnCanLoadLayout)));
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandLoadOtherLayout, new ExecutedRoutedEventHandler(this.OnLoadOtherLayout)));
+        if (LayoutAktivierenMoeglich) // ZusiMeterLib 8.1.8
+          ZusiMeterControl.CommandActivateLayout.Text = ZusiMeterHost.Current.LayoutAktivierenText; // ZusiMeterLib 8.1.8
+        this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandActivateLayout, new ExecutedRoutedEventHandler(this.OnActivateLayout), new CanExecuteRoutedEventHandler(this.OnCanLoadLayout))); // ZusiMeterLib 8.1.8
         this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandAppHelper, new ExecutedRoutedEventHandler(this.OnAppHelper)));
         //this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandPause, new ExecutedRoutedEventHandler(this.OnPause), (CanExecuteRoutedEventHandler)((s, e) => e.CanExecute = this.ZusiConnectionState == 2)));
         //this.CommandBindings.Add(new CommandBinding((ICommand)ZusiMeterControl.CommandTimejump, new ExecutedRoutedEventHandler(this.OnTimejump), (CanExecuteRoutedEventHandler)((s, e) => e.CanExecute = this.ZusiConnectionState == 2)));
@@ -1444,6 +1453,36 @@ namespace ZusiMeter
       //this.HideIPBoard();
       //this.Dispatcher.BeginInvoke((Delegate) (s => this.LoadLayout(s)), DispatcherPriority.Loaded, (object) (string) this.lvLayoutFiles.SelectedItem); **HLI
       this.Dispatcher.BeginInvoke(new Action<string>(s => this.LoadLayout(s)), DispatcherPriority.Loaded, (string)this.startPage.lvLayoutFiles.SelectedItem);
+    }
+
+    // ZusiMeterLib 8.1.8: gewaehltes Layout an die Anwendung geben (ZusiStart: wird Standardlayout fuer Zugstart und Reiter "ZusiMeter")
+    private void OnActivateLayout(object sender, ExecutedRoutedEventArgs e)
+    {
+      string datei = (string)this.startPage.lvLayoutFiles.SelectedItem;
+      if (string.IsNullOrEmpty(datei))
+        return;
+      try
+      {
+        ZusiMeterControl._log.Info($"ZusiMeter: Layout aktivieren '{datei}'");
+        ZusiMeterHost.Current.LayoutAktivieren(datei);
+      }
+      catch (Exception ex)
+      {
+        ZusiMeterControl._log.Error("ZusiMeter: Layout aktivieren: " + ex.Message);
+      }
+    }
+
+    // ZusiMeterLib 8.1.8: Anzeige-Modus - Standardlayout der Anwendung neu laden (z.B. nachdem ein anderes Layout aktiviert wurde).
+    // Ist das Control noch nicht geladen, nimmt es das neue Layout beim ersten Anzeigen ohnehin.
+    public void StandardLayoutNeuLaden()
+    {
+      if (this.AppModus || !this._geladen)
+        return;
+      string datei = ZusiMeterHost.Current.StandardLayoutDatei;
+      if (string.IsNullOrEmpty(datei) || !System.IO.File.Exists(datei))
+        datei = ZusiMeterHost.Datei("ZusiMeterLayouts", "Zusimeter_Standard_Layout.zmlf");
+      ZusiMeterControl._log.Info($"ZusiMeter: Standardlayout neu laden '{datei}'");
+      this.Dispatcher.BeginInvoke(new Action<string>(s => this.LoadLayout(s)), DispatcherPriority.Loaded, (object)datei);
     }
 
     private void OnLoadOtherLayout(object sender, ExecutedRoutedEventArgs e)
