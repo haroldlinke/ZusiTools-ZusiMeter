@@ -179,4 +179,9 @@ namespace ZusiMeter
   // - Design A "Führerstand" auch für die Baugruppen: PZB, LZB, ETCS, PZB/LZB(/ETCS), ZBS, Zugbeeinflussung A, Türen,
   //   Sifa, Fahrsperre, Notbremssystem, Stromabnehmer, Fahrtrichtung, Tracking (flacher dunkler Rahmen, helle Schrift).
 
+  // 8.1.12 - 10.12.2026
+  // Neu (ZusiMeterLib 8.1.12, ZusiMeterGaugesLib 8.0.7):
+  // - Designs B "Glas" (dunkelblau, leuchtender cyanfarbener Zeiger) und C "Hell" (helles Zifferblatt, dunkle Schrift,
+  //   roter Zeiger) im Layout-Editor unter "Design" wählbar; sie gelten für alle Instrumente und Baugruppen.
+
 }
