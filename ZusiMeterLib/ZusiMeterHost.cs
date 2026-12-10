@@ -1,8 +1,10 @@
+// ZusiMeterHost.cs - ZusiMeterLib 8.1.7 (2026-12-10) - IZusiMeterHost.FensterAnpassbarFuer(fenster): Groessenanpassung je Fenster (ZusiStart: eigenes ZusiMeter-Fenster ja, Reiter nein)
 // ZusiMeterHost.cs - ZusiMeterLib 8.1.0 (2026-12-09) - IZusiMeterHost.EinstellungsDatei (JSON-Einstellungen)
 // ZusiMeterHost.cs - ZusiMeterLib 8.0.0 (2026-12-08) - neu: Schnittstelle zwischen ZusiMeterControl und der Anwendung (ZusiMeter, ZusiStart).
 // Ersetzt die direkten Zugriffe der ZusiStart-Fassung auf ZusiStart.Data.DataManager und ZusiStart.Properties.
 using System;
 using System.IO;
+using System.Windows;
 
 namespace ZusiMeter
 {
@@ -42,6 +44,13 @@ namespace ZusiMeter
     /// false z.B. als Reiter in ZusiStart.
     /// </summary>
     bool FensterAnpassbar { get; }
+
+    /// <summary>
+    /// ZusiMeterLib 8.1.7: true, wenn genau dieses Fenster an das Layout angepasst werden darf.
+    /// Vorgabe: <see cref="FensterAnpassbar"/>. ZusiStart erlaubt es nur fuer sein eigenes ZusiMeter-Fenster,
+    /// nicht fuer den Reiter im Hauptfenster. <see cref="FensterAnpassbar"/> entscheidet weiter, ob die Option angeboten wird.
+    /// </summary>
+    bool FensterAnpassbarFuer(Window fenster) => FensterAnpassbar;
 
     /// <summary>Das Control hat im Anzeige-Modus sein Layout geladen und verarbeitet ab jetzt Daten.</summary>
     void ControlAktiv(ZusiMeterControl control);
@@ -90,6 +99,7 @@ namespace ZusiMeter
     public virtual string InfoText => null;
     public virtual bool AutostartMoeglich => true;
     public virtual bool FensterAnpassbar => true; // ZusiMeterLib 8.0.4
+    public virtual bool FensterAnpassbarFuer(Window fenster) => this.FensterAnpassbar; // ZusiMeterLib 8.1.7
     public virtual void ControlAktiv(ZusiMeterControl control) { }
     public virtual bool TrackingMoeglich => false; // ZusiMeterLib 8.0.9
     public virtual void TrackingFensterOeffnen() { } // ZusiMeterLib 8.0.9

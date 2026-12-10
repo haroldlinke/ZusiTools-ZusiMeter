@@ -27,6 +27,8 @@ ZusiMeter.ZusiMeterHost.Current = new MeinZusiMeterHost();
 | `ZusiMeterOrdner` | Ordner mit den Datendateien, Vorgabe `<Programmordner>\ZusiMeter`. |
 | `InfoText` | Zusatzzeile in „Über ZusiMeter“. |
 | `AutostartMoeglich` | Ob „Layout zu ZUSI-Autostart hinzufügen“ angeboten wird. |
+| `FensterAnpassbar` | Ob die Option „Fenstergröße automatisch an Layout anpassen“ angeboten wird. |
+| `FensterAnpassbarFuer(fenster)` | Ab 8.1.7: ob genau dieses Fenster an das Layout angepasst werden darf (Vorgabe `FensterAnpassbar`; ZusiStart: nur das eigene ZusiMeter-Fenster). |
 | `ControlAktiv(control)` | Wird aufgerufen, sobald das Control im Anzeige-Modus Daten verarbeitet. |
 
 Ohne eigene Implementierung gilt `StandardZusiMeterHost`. Davon kann man ableiten und nur das Nötige überschreiben.
