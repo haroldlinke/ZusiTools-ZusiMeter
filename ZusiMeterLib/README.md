@@ -48,6 +48,12 @@ Ein Abschnitt ist eine Kopfzeile im Layout, die die Rasterzeilen direkt darunter
 - Editor ab 8.1.2: Wer eine Abschnitts-Kopfzeile verschiebt, verschiebt alle Elemente mit, die im Bereich des Abschnitts beginnen. Strg+Klick wählt mehrere Elemente aus (orange umrandet), die sich dann gemeinsam verschieben lassen; Klick auf eine freie Stelle oder ein nicht ausgewähltes Element hebt die Auswahl auf. Am unteren Rand des blauen Bereichs (Mauszeiger ↕) lässt sich der Abschnitt mit der Maus vergrößern oder verkleinern.
 - Abschnitte kennt nur ZusiMeterLib (`AbschnittControl`, `AbschnittTemplate`, `LayoutTemplateFactory`). ZusiMeterGaugesLib bleibt unverändert. Ältere ZusiMeter-Versionen können Layouts mit Abschnitten nicht laden, weil ihr `zusimeter.xsd` das Element nicht kennt.
 
+## Komponentennamen im Editor (ab 8.1.4)
+
+- Der Layout-Editor schreibt auf jedes Element oben links klein den Namen, unter dem es in der Werkzeugleiste steht (`displayName` aus `GaugePool.xml`, sonst `Name`/`caption`/`type`), und zeigt ihn auch als Tooltip.
+- Bei geladenen Layouts wird der Eintrag in `GaugePool.xml` über das Layout-Element gesucht (`type`, `FtdID`, `id` müssen passen, `Name`, `style`, `Unit`, `caption` geben Zusatzpunkte); ohne Treffer gelten die Angaben im Layout-Element (`KomponentenNamen`).
+- Schalter „Komponentennamen anzeigen“ über dem Zoom-Regler (`LayoutGrid.NamenAnzeigen`), gemerkt in `ZusiMeterEinstellungen.EditorKomponentenNamen`.
+
 ## Paket bauen
 
 ```

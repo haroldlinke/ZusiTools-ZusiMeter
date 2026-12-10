@@ -46,6 +46,14 @@ namespace ZusiMeter.Controls
     private static readonly DependencyPropertyKey _selectedGaugeKey = DependencyProperty.RegisterReadOnly(nameof (SelectedGauge), typeof (IGaugeControl), typeof (LayoutGrid), new PropertyMetadata((PropertyChangedCallback) null));
     public static readonly DependencyProperty SelectedGaugeProperty = LayoutGrid._selectedGaugeKey.DependencyProperty;
     public static readonly DependencyProperty ZoomProperty = DependencyProperty.Register(nameof (Zoom), typeof (double), typeof (LayoutGrid), new PropertyMetadata((object) 1.0, new PropertyChangedCallback(LayoutGrid.OnZoomChanged)));
+    // ZusiMeterLib 8.1.4: Namen der Komponenten auf den Elementen anzeigen
+    public static readonly DependencyProperty NamenAnzeigenProperty = DependencyProperty.Register(nameof (NamenAnzeigen), typeof (bool), typeof (LayoutGrid), new PropertyMetadata((object) true, (PropertyChangedCallback) ((d, e) => (d as LayoutGrid)?._abschnittAdorner?.InvalidateVisual())));
+
+    public bool NamenAnzeigen
+    {
+      get => (bool) this.GetValue(LayoutGrid.NamenAnzeigenProperty);
+      set => this.SetValue(LayoutGrid.NamenAnzeigenProperty, (object) value);
+    }
 
     public LayoutBackground LayoutBackground => this._background;
 
@@ -315,7 +323,9 @@ namespace ZusiMeter.Controls
       if (gt != null)
       {
         this._loadCounter = -2;
-        this.InsertGauge(gt, (Control) ctrl, true, true);
+        Control eingefuegt = this.InsertGauge(gt, (Control) ctrl, true, true);
+        if (ctrl == null && eingefuegt != null && !(eingefuegt is AbschnittControl)) // ZusiMeterLib 8.1.4: Name aus der Werkzeugleiste
+          LayoutGrid.KomponentenNameSetzen(eingefuegt, gt.DisplayName);
       }
       e.Handled = true;
     }
@@ -698,6 +708,16 @@ namespace ZusiMeter.Controls
       this.InvalidateVisual();
     }
 
+    // ZusiMeterLib 8.1.4: Komponentenname merken und als Tooltip zeigen
+    private static void KomponentenNameSetzen(Control control, string name)
+    {
+      if (string.IsNullOrWhiteSpace(name))
+        return;
+      KomponentenNamen.SetName((DependencyObject) control, name);
+      if (control.ToolTip == null)
+        control.ToolTip = (object) name;
+    }
+
     private void Gauge_Dirty(object sender, EventArgs e)
     {
       DataManager.Instance.IsLayoutDirty = true;
@@ -730,6 +750,36 @@ namespace ZusiMeter.Controls
       }
 
       private static readonly Pen _auswahlRand = AbschnittAdorner.Eingefroren(new Pen((Brush) Brushes.Orange, 3.0));
+      private static readonly Brush _namenFlaeche = AbschnittAdorner.Eingefroren((Brush) new SolidColorBrush(Color.FromArgb((byte) 200, (byte) 45, (byte) 45, (byte) 45)));
+      private static readonly Typeface _namenSchrift = new Typeface("Segoe UI");
+
+      /// <summary>ZusiMeterLib 8.1.4: Name jeder Komponente klein oben links auf das Element schreiben.</summary>
+      private void NamenZeichnen(DrawingContext dc, List<UIElement> anzeigen)
+      {
+        bool textModus = this._grid.BackgroundMode == (BackgroundMode) 3;
+        double groesse = textModus ? 9.0 : 10.0;
+        double pixelsPerDip = VisualTreeHelper.GetDpi((Visual) this).PixelsPerDip;
+        foreach (UIElement anzeige in anzeigen)
+        {
+          string name = KomponentenNamen.GetName((DependencyObject) anzeige);
+          if (string.IsNullOrEmpty(name))
+            continue;
+          double links = (double) (Grid.GetColumn(anzeige) * this._grid._colWidth);
+          double oben = (double) (Grid.GetRow(anzeige) * this._grid._rowHeight);
+          double breite = (double) (Math.Max(1, Grid.GetColumnSpan(anzeige)) * this._grid._colWidth) - 4.0;
+          if (breite < 12.0)
+            continue;
+          FormattedText text = new FormattedText(name, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, AbschnittAdorner._namenSchrift, groesse, (Brush) Brushes.White, pixelsPerDip)
+          {
+            MaxTextWidth = breite - 4.0,
+            MaxLineCount = 1,
+            Trimming = TextTrimming.CharacterEllipsis
+          };
+          Rect flaeche = new Rect(links + 2.0, oben + 1.0, Math.Min(breite, text.WidthIncludingTrailingWhitespace + 4.0), text.Height);
+          dc.DrawRoundedRectangle(AbschnittAdorner._namenFlaeche, (Pen) null, flaeche, 2.0, 2.0);
+          dc.DrawText(text, new Point(flaeche.Left + 2.0, flaeche.Top));
+        }
+      }
 
       protected override void OnRender(DrawingContext dc)
       {
@@ -766,6 +816,8 @@ namespace ZusiMeter.Controls
               dc.DrawRectangle((Brush) null, AbschnittAdorner._warnung, new Rect((double) (anfang * this._grid._colWidth), (double) (oben * this._grid._rowHeight), (double) ((ende - anfang) * this._grid._colWidth), (double) ((unten - oben) * this._grid._rowHeight)));
           }
         }
+        if (this._grid.NamenAnzeigen) // ZusiMeterLib 8.1.4
+          this.NamenZeichnen(dc, anzeigen);
       }
     }
 
@@ -1086,7 +1138,9 @@ namespace ZusiMeter.Controls
             Coordinate coordinate = new Coordinate(template.Row, template.Column);
 
                         GaugeHelper.SetInsertPosition((DependencyObject) template, new Coordinate?(coordinate));
-            this.InsertGauge(template, (Control) null, false, false);
+            Control eingefuegt = this.InsertGauge(template, (Control) null, false, false);
+            if (eingefuegt != null && !(eingefuegt is AbschnittControl)) // ZusiMeterLib 8.1.4: Name wie in der Werkzeugleiste
+              LayoutGrid.KomponentenNameSetzen(eingefuegt, KomponentenNamen.AusLayoutElement(element));
           }
         }
       }

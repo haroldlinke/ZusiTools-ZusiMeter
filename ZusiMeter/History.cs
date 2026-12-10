@@ -147,6 +147,12 @@ namespace ZusiMeter
   //   (z.B. die Uhr unter "Allgemein" oder der Abschnitt "Diesel-Lok" unter "E-Lok"), rutscht in seiner Spalte hoch,
   //   auch wenn daneben noch Anzeigen stehen.
 
+  // 8.1.7 - 10.12.2026
+  // Neu im Layout-Editor (ZusiMeterLib 8.1.4):
+  // - Jedes Element zeigt oben links klein den Namen, unter dem es in der Werkzeugleiste steht
+  //   (z.B. "Zugbeeinflussung (LZB)", "Bremse (+)"); derselbe Name erscheint als Tooltip.
+  // - Ein-/ausschalten mit "Komponentennamen anzeigen" rechts über dem Zoom-Regler; die Einstellung wird gemerkt.
+
 }
 
 

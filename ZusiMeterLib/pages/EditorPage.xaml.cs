@@ -112,6 +112,13 @@ namespace ZusiMeter.Pages
       this.CommandBindings.Add(new CommandBinding((ICommand) EditorPage.CommandRemoveGauge, new ExecutedRoutedEventHandler(this.OnRemoveGauge), new CanExecuteRoutedEventHandler(this.OnCanRemoveGauge)));
       this.tvPalette.MouseMove += new MouseEventHandler(this.TvPalette_MouseMove);
       this.placeholder.SelectedGaugeChanged += new SelectedGaugeChangedEventHandler(this.Placeholder_SelectedGaugeChanged);
+      // ZusiMeterLib 8.1.4: Komponentennamen im Editor ein-/ausblenden, Einstellung wird gemerkt
+      this.placeholder.NamenAnzeigen = ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamen;
+      this.chkKomponentenNamen.Click += (RoutedEventHandler) ((s, e) =>
+      {
+        ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamen = this.placeholder.NamenAnzeigen;
+        ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern();
+      });
     }
 
     public void LoadLayout(string layoutFileName)

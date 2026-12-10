@@ -15,5 +15,5 @@ using System.Windows;
 [assembly: AssemblyProduct("Zusi•Meter 2026")]
 [assembly: AssemblyCopyright("Copyright © 2018-2026 Holger Maaß, Harold Linke")]
 [assembly: AssemblyCulture("")]
-[assembly: AssemblyVersion("8.1.6")]
+[assembly: AssemblyVersion("8.1.7")]
 
