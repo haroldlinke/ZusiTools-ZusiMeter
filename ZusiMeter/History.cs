@@ -153,6 +153,11 @@ namespace ZusiMeter
   //   (z.B. "Zugbeeinflussung (LZB)", "Bremse (+)"); derselbe Name erscheint als Tooltip.
   // - Ein-/ausschalten mit "Komponentennamen anzeigen" rechts über dem Zoom-Regler; die Einstellung wird gemerkt.
 
+  // 8.1.8 - 10.12.2026
+  // Korrektur (ZusiMeterLib 8.1.5):
+  // - "Komponentennamen anzeigen" wird für Grafik- und Text-Layouts getrennt gemerkt. Bei Text-Layouts ist es
+  //   ab Werk aus, weil das Etikett dort die niedrige Anzeige verdeckt.
+
 }
 
 

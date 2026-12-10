@@ -113,10 +113,14 @@ namespace ZusiMeter.Pages
       this.tvPalette.MouseMove += new MouseEventHandler(this.TvPalette_MouseMove);
       this.placeholder.SelectedGaugeChanged += new SelectedGaugeChangedEventHandler(this.Placeholder_SelectedGaugeChanged);
       // ZusiMeterLib 8.1.4: Komponentennamen im Editor ein-/ausblenden, Einstellung wird gemerkt
-      this.placeholder.NamenAnzeigen = ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamen;
+      // ZusiMeterLib 8.1.5: getrennt fuer Grafik- und Text-Layouts (Text ab Werk aus)
+      this.NamenAnzeigenSetzen();
       this.chkKomponentenNamen.Click += (RoutedEventHandler) ((s, e) =>
       {
-        ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamen = this.placeholder.NamenAnzeigen;
+        if (this.IstTextLayout)
+          ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamenText = this.placeholder.NamenAnzeigen;
+        else
+          ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamen = this.placeholder.NamenAnzeigen;
         ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern();
       });
     }
@@ -127,13 +131,23 @@ namespace ZusiMeter.Pages
       DataManager.Instance.HasLayout = true;
       this.placeholder.LoadLayout(layoutFileName);
       DataManager.Instance.UpdatePalette(this.placeholder.BackgroundMode == (BackgroundMode)3);
+      this.NamenAnzeigenSetzen(); // ZusiMeterLib 8.1.5
       this.UpdateCaptions();
+    }
+
+    private bool IstTextLayout => this.placeholder.BackgroundMode == (BackgroundMode)3;
+
+    // ZusiMeterLib 8.1.5: Schalter "Komponentennamen anzeigen" nach Layoutart setzen
+    private void NamenAnzeigenSetzen()
+    {
+      this.placeholder.NamenAnzeigen = this.IstTextLayout ? ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamenText : ZusiMeterEinstellungen.Aktuell.EditorKomponentenNamen;
     }
 
     public void NewLayout(bool textMode)
     {
       this.placeholder.Clear(textMode);
       DataManager.Instance.UpdatePalette(textMode);
+      this.NamenAnzeigenSetzen(); // ZusiMeterLib 8.1.5
       DataManager.Instance.LayoutFileName = (string) null;
       DataManager.Instance.HasLayout = true;
       this.UpdateCaptions();
