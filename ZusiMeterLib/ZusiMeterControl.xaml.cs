@@ -647,7 +647,8 @@ namespace ZusiMeter
       if (this._ohneRand) // 8.8.6-osm.104
         this.statusBar.Visibility = Visibility.Collapsed; // 8.8.6-osm.104
       if (!string.IsNullOrEmpty(this._startLayout)) // 8.8.6-osm.104
-        this.Dispatcher.BeginInvoke(new Action<string>(s => this.LoadLayout2(s)), DispatcherPriority.Loaded, this._startLayout); // 8.8.6-osm.104
+        // ZusiMeterLib 8.1.13: Start-Layout (Kommandozeile, Zusi-Menue) beachtet die Option "Layoutanzeige immer ohne Rahmen"
+        this.Dispatcher.BeginInvoke(new Action<string>(s => { if (this._ohneRand) this.LoadLayout2(s); else this.LoadLayout(s); }), DispatcherPriority.Loaded, this._startLayout); // 8.8.6-osm.104, ZusiMeterLib 8.1.13
       else // 8.8.6-osm.104
       { // ZusiMeterLib 8.0.3
         this.ZurLayoutauswahl(); // 8.8.6-osm.104
@@ -718,8 +719,17 @@ namespace ZusiMeter
           Content = inhalt // 8.8.6-osm.104
         }; // 8.8.6-osm.104
         inhalt._ohneRandFenster = fenster; // 8.8.6-osm.104
+        // ZusiMeterLib 8.1.13: gespeicherte Position (und Vordergrund) des Fensters ohne Rand uebernehmen
+        FensterPosition position = ZusiMeterEinstellungen.Aktuell.FensterLesen(FensterOhneRandName);
+        if (position.IsValid && PositionAufBildschirm(position.Left.Value, position.Top.Value))
+        {
+          fenster.WindowStartupLocation = WindowStartupLocation.Manual;
+          fenster.Left = position.Left.Value;
+          fenster.Top = position.Top.Value;
+          fenster.Topmost = position.Topmost;
+        }
         ContextMenu menue = new ContextMenu(); // 8.8.6-osm.104
-        MenuItem vordergrund = new MenuItem { Header = "Immer im Vordergrund", IsCheckable = true, IsChecked = true }; // 8.8.6-osm.104
+        MenuItem vordergrund = new MenuItem { Header = "Immer im Vordergrund", IsCheckable = true, IsChecked = fenster.Topmost }; // 8.8.6-osm.104, ZusiMeterLib 8.1.13
         vordergrund.Click += (s, a) => fenster.Topmost = vordergrund.IsChecked; // 8.8.6-osm.104
         MenuItem schliessen = new MenuItem { Header = "Schließen (Esc)" }; // 8.8.6-osm.104
         schliessen.Click += (s, a) => fenster.Close(); // 8.8.6-osm.104
@@ -735,14 +745,104 @@ namespace ZusiMeter
           if (a.Key == Key.Escape) // 8.8.6-osm.104
             fenster.Close(); // 8.8.6-osm.104
         }; // 8.8.6-osm.104
-        fenster.Closed += (s, a) => inhalt.Beenden(); // 8.8.6-osm.104
+        // ZusiMeterLib 8.1.13: Verbindungsanzeige dieses Controls zeigt den Zustand der Verbindung des Fensters ohne Rand
+        // (sonst bleibt der Verbindungspunkt grau, obwohl das Fenster ohne Rand verbunden ist)
+        DependencyPropertyDescriptor verbindung = DependencyPropertyDescriptor.FromProperty(ZusiMeterControl.ZusiConnectionStateProperty, typeof(ZusiMeterControl));
+        EventHandler verbindungGeaendert = (s, a) => this.ZusiConnectionState = inhalt.ZusiConnectionState;
+        verbindung?.AddValueChanged(inhalt, verbindungGeaendert);
+        // erst nach dem Zuruecksetzen durch DisconnectFahrpult (laeuft ueber den Dispatcher) uebernehmen
+        this.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => { if (this._ohneRandOffen == fenster) this.ZusiConnectionState = inhalt.ZusiConnectionState; }));
+        // ZusiMeterLib 8.1.13: Hauptfenster ausblenden, solange das Fenster ohne Rand offen ist (wie frueher in ZusiMeter);
+        // nur wenn das Fenster diesem Control allein gehoert (eigenstaendige App, eigenes ZusiMeter-Fenster in ZusiStart), nicht als Reiter
+        Window haupt = Window.GetWindow(this);
+        bool hauptAusgeblendet = false;
+        bool hauptGeschlossen = false;
+        if (haupt != null && haupt != fenster && ZusiMeterHost.Current.FensterAnpassbarFuer(haupt))
+        {
+          hauptAusgeblendet = true;
+          haupt.Closed += (s, a) => hauptGeschlossen = true;
+        }
+        fenster.Closed += (s, a) => // 8.8.6-osm.104
+        { // ZusiMeterLib 8.1.13
+          try
+          {
+            // Position speichern
+            if (fenster.WindowState == WindowState.Normal && double.IsFinite(fenster.Left) && double.IsFinite(fenster.Top))
+            {
+              position.Left = fenster.Left;
+              position.Top = fenster.Top;
+              position.Topmost = fenster.Topmost;
+              ZusiMeterEinstellungen.Aktuell.SpaeterSpeichern();
+            }
+          }
+          catch (Exception ex)
+          {
+            ZusiMeterControl._log.Error("ZusiMeter: Position des Fensters ohne Rand speichern: " + ex.Message);
+          }
+          verbindung?.RemoveValueChanged(inhalt, verbindungGeaendert);
+          inhalt.Beenden(); // 8.8.6-osm.104
+          if (this._ohneRandOffen == fenster)
+            this._ohneRandOffen = null;
+          if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
+            return;
+          // Hauptfenster wieder zeigen und in der Layoutauswahl wieder mit Zusi verbinden
+          try
+          {
+            if (hauptAusgeblendet)
+            {
+              haupt.ContentRendered -= this.HauptfensterNachStartAusblenden;
+              haupt.Show();
+              haupt.Activate();
+            }
+            this.VerbindungOhneLayoutAufbauen();
+          }
+          catch (Exception ex)
+          {
+            ZusiMeterControl._log.Error("ZusiMeter: Hauptfenster wieder anzeigen: " + ex.Message);
+          }
+        }; // ZusiMeterLib 8.1.13
+        this._ohneRandOffen = fenster; // ZusiMeterLib 8.1.13
         fenster.Show(); // 8.8.6-osm.104
+        if (hauptAusgeblendet) // ZusiMeterLib 8.1.13
+        {
+          if (haupt.IsVisible)
+            haupt.Hide();
+          else // beim Programmstart mit Layout ist das Hauptfenster evtl. noch nicht angezeigt
+            haupt.ContentRendered += this.HauptfensterNachStartAusblenden;
+        }
       } // 8.8.6-osm.104
       catch (Exception ex) // 8.8.6-osm.104
       { // 8.8.6-osm.104
         ZusiMeterControl._log.Error("ZusiMeter: Fenster ohne Rand: " + ex); // 8.8.6-osm.104
       } // 8.8.6-osm.104
     } // 8.8.6-osm.104
+
+    // ZusiMeterLib 8.1.13: Name der gespeicherten Position des Fensters ohne Rand (Abschnitt "Fenster" der Einstellungsdatei)
+    public const string FensterOhneRandName = "OhneRand";
+    private Window _ohneRandOffen; // ZusiMeterLib 8.1.13: von diesem Control geoeffnetes Fenster ohne Rand
+
+    // ZusiMeterLib 8.1.13: true, wenn die Position auf einem der Bildschirme liegt
+    private static bool PositionAufBildschirm(double left, double top)
+    {
+      return double.IsFinite(left) && double.IsFinite(top)
+        && left >= SystemParameters.VirtualScreenLeft && top >= SystemParameters.VirtualScreenTop
+        && left <= SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 50
+        && top <= SystemParameters.VirtualScreenTop + SystemParameters.VirtualScreenHeight - 50;
+    }
+
+    // ZusiMeterLib 8.1.13: Hauptfenster ausblenden, sobald es beim Programmstart zum ersten Mal angezeigt wurde
+    private void HauptfensterNachStartAusblenden(object sender, EventArgs e)
+    {
+      Window haupt = sender as Window;
+      if (haupt == null)
+        return;
+      haupt.ContentRendered -= this.HauptfensterNachStartAusblenden;
+      if (this._ohneRandOffen != null && this._ohneRandOffen.IsVisible)
+      {
+        haupt.Hide();
+        this._ohneRandOffen.Activate();
+      }
+    }
 
     // 8.8.6-osm.104: Verbindung und Datenverarbeitung beenden (Fenster ohne Rand geschlossen)
     public void Beenden() // 8.8.6-osm.104
