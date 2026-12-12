@@ -184,4 +184,12 @@ namespace ZusiMeter
   // - Designs B "Glas" (dunkelblau, leuchtender cyanfarbener Zeiger) und C "Hell" (helles Zifferblatt, dunkle Schrift,
   //   roter Zeiger) im Layout-Editor unter "Design" wählbar; sie gelten für alle Instrumente und Baugruppen.
 
+  // 8.1.13 - 12.12.2026
+  // Korrektur (ZusiMeterLib 8.1.13), Option "Layoutanzeige immer ohne Rahmen":
+  // - Das Hauptfenster wird ausgeblendet, solange das Layout im Fenster ohne Rand angezeigt wird, und beim Schließen
+  //   des Fensters ohne Rand wieder gezeigt (Layoutauswahl, Verbindung zu Zusi wird wieder aufgebaut).
+  // - Der Verbindungspunkt zeigt den Zustand der Verbindung des Fensters ohne Rand (wird grün).
+  // - Position und "Immer im Vordergrund" des Fensters ohne Rand werden gespeichert (ZusiMeter.json, Fenster "OhneRand").
+  // - Ein beim Start übergebenes Layout (Kommandozeile, Zusi-Menü) wird bei gesetzter Option ohne Rahmen geöffnet.
+
 }
