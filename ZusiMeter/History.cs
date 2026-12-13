@@ -192,4 +192,12 @@ namespace ZusiMeter
   // - Position und "Immer im Vordergrund" des Fensters ohne Rand werden gespeichert (ZusiMeter.json, Fenster "OhneRand").
   // - Ein beim Start übergebenes Layout (Kommandozeile, Zusi-Menü) wird bei gesetzter Option ohne Rahmen geöffnet.
 
+  // 8.1.14 - 13.12.2026
+  // Änderungen (ZusiMeterLib 8.1.14), Layoutanzeige ohne Rahmen:
+  // - Der rote Schließen-Knopf zeigt zugleich den Zustand der Verbindung zu Zusi (rot = keine Verbindung,
+  //   gelb = Verbindung wird aufgebaut, grün = verbunden), wie der Verbindungspunkt in der Statusleiste.
+  //   Der Tooltip nennt die Verbindung.
+  // - Das Schließen des Layouts (Knopf, Esc, Kontextmenü) beendet das Programm.
+  // - Neue Option "Beim Layoutschließen zurück zur Layoutauswahl": dann wird wie bisher die Layoutauswahl gezeigt.
+
 }

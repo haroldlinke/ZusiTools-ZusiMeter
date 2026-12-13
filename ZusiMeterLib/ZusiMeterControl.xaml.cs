@@ -485,6 +485,7 @@ namespace ZusiMeter
       };
       if (ZusiMeterHost.Current.FensterAnpassbar) // ZusiMeterLib 8.0.4
         this.OptionItems.Add(new OptionItem() { Key = OptionFensterAnLayout, Text = "Beim Anzeigen Fenstergröße automatisch an Layout anpassen" }); // ZusiMeterLib 8.0.4
+      this.OptionItems.Add(new OptionItem() { Key = OptionZurueckZurLayoutauswahl, Text = "Beim Layoutschließen zurück zur Layoutauswahl (sonst wird das Programm beendet)" }); // ZusiMeterLib 8.1.14
         this.ReadOptions();
 
         this.ObtainLayoutFiles();
@@ -786,21 +787,47 @@ namespace ZusiMeter
           if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
             return;
           // Hauptfenster wieder zeigen und in der Layoutauswahl wieder mit Zusi verbinden
-          try
+          Action zurLayoutauswahl = () =>
           {
-            if (hauptAusgeblendet)
+            if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
+              return;
+            try
             {
-              haupt.ContentRendered -= this.HauptfensterNachStartAusblenden;
-              haupt.Show();
-              haupt.Activate();
+              if (hauptAusgeblendet)
+              {
+                haupt.ContentRendered -= this.HauptfensterNachStartAusblenden;
+                haupt.Show();
+                haupt.Activate();
+              }
+              this.VerbindungOhneLayoutAufbauen();
             }
-            this.VerbindungOhneLayoutAufbauen();
-          }
-          catch (Exception ex)
+            catch (Exception ex)
+            {
+              ZusiMeterControl._log.Error("ZusiMeter: Hauptfenster wieder anzeigen: " + ex.Message);
+            }
+          };
+          // ZusiMeterLib 8.1.14: Schliessen des Layouts beendet das Programm (bzw. schliesst das eigene ZusiMeter-Fenster in ZusiStart),
+          // ausser die Option "Beim Layoutschliessen zurueck zur Layoutauswahl" ist gesetzt. Als Reiter (Hauptfenster nicht ausgeblendet)
+          // geht es wie bisher zur Layoutauswahl zurueck.
+          if (hauptAusgeblendet && !IsOptionSet(OptionZurueckZurLayoutauswahl))
           {
-            ZusiMeterControl._log.Error("ZusiMeter: Hauptfenster wieder anzeigen: " + ex.Message);
+            this.Dispatcher.BeginInvoke(new Action(() =>
+            {
+              try
+              {
+                ZusiMeterControl._log.Info("ZusiMeter: Layout ohne Rand geschlossen - Programm wird beendet");
+                haupt.Close();
+              }
+              catch (Exception ex)
+              {
+                ZusiMeterControl._log.Error("ZusiMeter: Hauptfenster schliessen: " + ex.Message);
+              }
+              zurLayoutauswahl(); // nur falls das Schliessen abgebrochen wurde (z.B. Rueckfrage)
+            }));
+            return;
           }
-        }; // ZusiMeterLib 8.1.13
+          zurLayoutauswahl();
+        }; // ZusiMeterLib 8.1.13, 8.1.14
         this._ohneRandOffen = fenster; // ZusiMeterLib 8.1.13
         fenster.Show(); // 8.8.6-osm.104
         if (hauptAusgeblendet) // ZusiMeterLib 8.1.13
@@ -819,6 +846,8 @@ namespace ZusiMeter
 
     // ZusiMeterLib 8.1.13: Name der gespeicherten Position des Fensters ohne Rand (Abschnitt "Fenster" der Einstellungsdatei)
     public const string FensterOhneRandName = "OhneRand";
+    // ZusiMeterLib 8.1.14: Option "Beim Layoutschliessen zurueck zur Layoutauswahl" (sonst beendet das Schliessen das Programm)
+    public const string OptionZurueckZurLayoutauswahl = "BackToLayoutSelection";
     private Window _ohneRandOffen; // ZusiMeterLib 8.1.13: von diesem Control geoeffnetes Fenster ohne Rand
 
     // ZusiMeterLib 8.1.13: true, wenn die Position auf einem der Bildschirme liegt
