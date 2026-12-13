@@ -200,4 +200,11 @@ namespace ZusiMeter
   // - Das Schließen des Layouts (Knopf, Esc, Kontextmenü) beendet das Programm.
   // - Neue Option "Beim Layoutschließen zurück zur Layoutauswahl": dann wird wie bisher die Layoutauswahl gezeigt.
 
+  // 8.1.15 - 13.12.2026
+  // Änderungen (ZusiMeterLib 8.1.15, ZusiMeterGaugesLib 8.0.8):
+  // - Der Railrunner-Ton ("miep-miep") wurde beim Programmstart ausgelöst, wenn ein Layout mit Railrunner
+  //   in der Vorschau stand. Der Probeton klingt jetzt nur noch, wenn die Lautstärke am Regler (Mausrad)
+  //   geändert wird; der Ablaufton am Ende der Zuglänge bleibt unverändert. Gilt auch für die Anzeige
+  //   "Nächster Halt" (Gong).
+
 }
