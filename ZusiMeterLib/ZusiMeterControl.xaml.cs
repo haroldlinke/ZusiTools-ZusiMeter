@@ -1,4 +1,5 @@
-﻿// ZusiMeterControl.xaml.cs - ZusiMeterLib 8.1.8 (2026-12-10) - "Aktuelles Layout aktivieren" (CommandActivateLayout, ueber IZusiMeterHost); StandardLayoutNeuLaden()
+﻿// ZusiMeterControl.xaml.cs - ZusiMeterLib 8.1.16 (2026-12-16) - Beenden() schliesst auch das Fenster ohne Rand (ZusiStart: randloses Layout schliesst sich mit dem ZusiMeter-Fenster bei Zugende)
+// ZusiMeterControl.xaml.cs - ZusiMeterLib 8.1.8 (2026-12-10) - "Aktuelles Layout aktivieren" (CommandActivateLayout, ueber IZusiMeterHost); StandardLayoutNeuLaden()
 // ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.107 (2026-12-06) - App-Modus: Hintergrundbild der ZusiMeter-App (bkgnd.png) aus dem ZusiMeter-Ordner von ZusiStart
 // ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.104 (2026-12-06) - App-Modus fuer den Reiter "ZusiMeterApp": Menue, Layoutauswahl, Editor, Zurueck, Anzeige ohne Rand im eigenen Fenster, Info/Doku, Speichern-Rueckfrage beim Beenden
 // ZusiMeterControl.xaml.cs - Version: 8.8.6-osm.103 (2026-12-06) - Anzeigen, die sich erst beim Sichtbarwerden des Reiters anmelden, nachtraeglich bei Zusi anfordern (vorher 0 Anzeigen -> keine Daten); Anzeigen nicht doppelt anmelden
@@ -784,12 +785,14 @@ namespace ZusiMeter
           inhalt.Beenden(); // 8.8.6-osm.104
           if (this._ohneRandOffen == fenster)
             this._ohneRandOffen = null;
-          if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
+          //if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted) // ZusiMeterLib 8.1.16
+          if (hauptGeschlossen || this._beendet || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted) // ZusiMeterLib 8.1.16: von Beenden() geschlossen - nichts wieder anzeigen oder verbinden
             return;
           // Hauptfenster wieder zeigen und in der Layoutauswahl wieder mit Zusi verbinden
           Action zurLayoutauswahl = () =>
           {
-            if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
+            //if (hauptGeschlossen || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted) // ZusiMeterLib 8.1.16
+            if (hauptGeschlossen || this._beendet || Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted) // ZusiMeterLib 8.1.16
               return;
             try
             {
@@ -849,6 +852,7 @@ namespace ZusiMeter
     // ZusiMeterLib 8.1.14: Option "Beim Layoutschliessen zurueck zur Layoutauswahl" (sonst beendet das Schliessen das Programm)
     public const string OptionZurueckZurLayoutauswahl = "BackToLayoutSelection";
     private Window _ohneRandOffen; // ZusiMeterLib 8.1.13: von diesem Control geoeffnetes Fenster ohne Rand
+    private bool _beendet; // ZusiMeterLib 8.1.16: Beenden() wurde aufgerufen (Hauptfenster/ZusiMeter-Fenster wird geschlossen)
 
     // ZusiMeterLib 8.1.13: true, wenn die Position auf einem der Bildschirme liegt
     private static bool PositionAufBildschirm(double left, double top)
@@ -876,6 +880,23 @@ namespace ZusiMeter
     // 8.8.6-osm.104: Verbindung und Datenverarbeitung beenden (Fenster ohne Rand geschlossen)
     public void Beenden() // 8.8.6-osm.104
     { // 8.8.6-osm.104
+      this._beendet = true; // ZusiMeterLib 8.1.16
+      // ZusiMeterLib 8.1.16: ein von diesem Control geoeffnetes Fenster ohne Rand mit schliessen (sonst bleibt es offen,
+      // wenn das ausgeblendete Hauptfenster geschlossen wird, z.B. das ZusiMeter-Fenster von ZusiStart bei Zugende)
+      try // ZusiMeterLib 8.1.16
+      { // ZusiMeterLib 8.1.16
+        Window ohneRand = this._ohneRandOffen; // ZusiMeterLib 8.1.16
+        this._ohneRandOffen = null; // ZusiMeterLib 8.1.16
+        if (ohneRand != null) // ZusiMeterLib 8.1.16
+        { // ZusiMeterLib 8.1.16
+          ZusiMeterControl._log.Info("ZusiMeter: Beenden - Fenster ohne Rand wird geschlossen"); // ZusiMeterLib 8.1.16
+          ohneRand.Close(); // ZusiMeterLib 8.1.16
+        } // ZusiMeterLib 8.1.16
+      } // ZusiMeterLib 8.1.16
+      catch (Exception ex) // ZusiMeterLib 8.1.16
+      { // ZusiMeterLib 8.1.16
+        ZusiMeterControl._log.Error("ZusiMeter: Beenden - Fenster ohne Rand schliessen: " + ex.Message); // ZusiMeterLib 8.1.16
+      } // ZusiMeterLib 8.1.16
       try // 8.8.6-osm.104
       { // 8.8.6-osm.104
         this.DisconnectFahrpult(); // 8.8.6-osm.104
